@@ -1,6 +1,6 @@
 # ArmWriter Pro
 
-Armenian writing tools for Microsoft Word: spell checker, switch between old and new spelling, hyphenation, and dictionary with synonyms. Free and open source.
+Armenian writing tools for Microsoft Word: spell checker, switch between old and new spelling, hyphenation, dictionary with synonyms, and Armenian read-aloud on Windows. Free and open source.
 
 ## Download
 
@@ -17,7 +17,7 @@ Needs Word 2016 or later, or Microsoft 365, and an internet connection.
 ## Install on Windows in three steps
 
 1. Download `ArmWriterPro-Setup.exe`, save your documents and close Word.
-2. Open the file and follow the steps. No administrator rights are needed. You can also choose Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. Setup downloads only the families you tick. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**. The installer is not signed with a paid certificate, so Windows does not know its publisher. If your antivirus blocks the file, see [what to do](https://argishtib.github.io/ArmWriter-Pro/#antivirus).
+2. Open the file and follow the steps. No administrator rights are needed. From the next version on, Setup downloads the Armenian voice used by Read Aloud. You can also choose Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. Setup downloads only the families you tick. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**. The installer is not signed with a paid certificate, so Windows does not know its publisher. If your antivirus blocks the file, see [what to do](https://argishtib.github.io/ArmWriter-Pro/#antivirus).
 3. Start ArmWriter Pro with its shortcut. The buttons appear at the right end of the **Home** tab. If you installed fonts, start Word again first so they appear in the font list.
 
 ![The ArmWriter Pro buttons on the Home tab](site/images/ribbon.png)
@@ -36,6 +36,7 @@ Every tool works on the selected text, or on the whole document if nothing is se
 | **Spell Checker** | Finds misspelled words in either spelling and suggests corrections. Has your own dictionary. |
 | **Hyphenation** | Lets Word break Armenian words at the end of a line, with hidden hyphens. |
 | **Dictionary** | Shows meanings and synonyms, and can put a synonym in your document. |
+| **Read Aloud** | Speaks the selected Armenian text, or the whole document, with a local Windows voice, at a slow, normal or fast speed. Reads numbers, dates and common abbreviations as words. Needs the Windows installer. |
 
 <img src="site/images/spell-checker.png" width="260" alt="The Spell Checker tab"> <img src="site/images/dictionary.png" width="260" alt="The Dictionary tab">
 
@@ -62,7 +63,8 @@ Limits in older versions:
 
 ## Good to know
 
-- **Privacy:** your text stays on your computer. The program and dictionaries are loaded from GitHub. Looking up a word reads one file of several hundred words, so GitHub does not see the word. Only clicking a Nayiri.com link sends that one word to Nayiri.com.
+- **Privacy:** your text stays on your computer. The program and dictionaries are loaded from GitHub. Looking up a word reads one file of several hundred words, so GitHub does not see the word. Only clicking a Nayiri.com link sends that one word to Nayiri.com. Read Aloud also stays on the computer: the Windows installer adds a local Armenian voice, and the text is not sent to a speech service.
+- **Read Aloud:** the voice comes with the next Windows installer, after 2.0.1. Word 2016 and later, including LTS and volume-license builds, can use it. Mac and Word on the web do not include the voice in this version. The text reaches the voice through the clipboard, so Read and Speak replace what you copied before. The text is removed from the clipboard again when reading starts, but Windows clipboard history (Win+V), if it is on, can keep a copy. A long document may need a second click on **Read**.
 - **Spell checker:** it looks at single words. It does not check grammar or notice a typing error that is another real word.
 - **Underlines:** the pane can also underline misspelled words in the document where Word supports it. The Word version used for testing refused this function, so underlines are untested. The list in the pane works everywhere.
 - **Track Changes:** spelling changes are tracked. Tracking is paused while hyphens are added or removed and while text is marked as Armenian, because the words do not change.
@@ -99,6 +101,8 @@ npm run dictionary   # rebuilds data/dictionary.txt from data/hyspell
 npm run spelling     # rebuilds data/spelling from data/hyspell and data/additions
 npm run lexicon      # rebuilds data/lexicon from data/hyspell and Armenian Wiktionary (downloads 40 MB once)
 npm run fonts        # downloads the Armenian fonts the Windows installer can offer; needs Python with fontTools
+npm run voice        # downloads Piper and the Armenian voice, and builds the Windows read-aloud helper
+npm run test:helper  # tests the helper with the real voice; plays sound and uses the clipboard
 ```
 
 ### Dictionary data
@@ -121,6 +125,7 @@ To build the downloads on your own computer, install [Inno Setup 6](https://jrso
 npm run build
 npm run downloads
 npm run fonts
+npm run voice
 ISCC /DAppVersion=2.0.1 installer\ArmWriterPro.iss
 ```
 

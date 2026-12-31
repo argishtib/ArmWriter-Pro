@@ -49,6 +49,25 @@ The Windows installer can download Handjet from the ArmWriter Pro website. The f
 - Copyright 2018 The Handjet Project Authors
 - The static files are a modified version of the variable font: unused variation data is removed and the names are set to Handjet and Handjet Bold. The license file is published with the fonts and copied by the installer.
 
+## Piper, eSpeak NG, ONNX Runtime and the Armenian voice
+
+The Windows installer downloads these for Read Aloud. The files are not stored in this repository. They run as separate programs on the computer.
+
+- Piper: https://github.com/rhasspy/piper, release `2023.11.14-2`, file `piper_windows_amd64.zip`
+  - License: MIT
+  - Full license text: [licenses/Piper-LICENSE.md](licenses/Piper-LICENSE.md)
+- eSpeak NG, bundled with Piper as `espeak-ng.dll` and `espeak-ng-data`: https://github.com/rhasspy/espeak-ng
+  - License: GNU GPL version 3
+  - Full license text: [licenses/espeak-ng-COPYING](licenses/espeak-ng-COPYING)
+- ONNX Runtime, bundled with Piper: https://github.com/microsoft/onnxruntime
+  - License: MIT
+  - Full license text: [licenses/onnxruntime-LICENSE.txt](licenses/onnxruntime-LICENSE.txt)
+- Armenian voice `hy_AM-gor-medium`: https://huggingface.co/rhasspy/piper-voices, files `hy/hy_AM/gor/medium/hy_AM-gor-medium.onnx` and `.onnx.json`
+  - Dataset: https://huggingface.co/davit312/piper-TTS-Armenian
+  - License: GNU GPL version 2
+  - Full license text: [licenses/GPL-2.0.txt](licenses/GPL-2.0.txt)
+- The installer copies these license files to `voice\licenses` in the ArmWriter Pro folder.
+
 ## Not included
 
 - **Armenian Wiktionary:** `scripts/build-lexicon.mjs` can make a second dictionary from it, but that data is not in this repository or in the published add-in. See "Dictionary data" in [README.md](README.md).

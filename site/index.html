@@ -18,7 +18,7 @@
   <div class="wrap">
     <p class="brand"><img src="app/assets/icon-80.png" alt="" width="40" height="40"> ArmWriter Pro</p>
     <h1>Armenian writing tools for Microsoft Word</h1>
-    <p class="lead">Check spelling, switch between the old and new orthography, hyphenate, and look up words without leaving your document. Free and open source.</p>
+    <p class="lead">Check spelling, switch between the old and new orthography, hyphenate, look up words, and read Armenian aloud without leaving your document. Free and open source.</p>
     <div class="downloads">
       <a class="button main" href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/ArmWriterPro-Setup.exe">
         <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 5.48 10.5 4.4v7.1H3V5.48zm8.25-1.2L21 3v8.5h-9.75V4.28zM3 12.5h7.5v7.1L3 18.52V12.5zm8.25 0H21V21l-9.75-1.28V12.5z"/></svg>
@@ -57,6 +57,7 @@
       <li><strong>Download</strong> <a href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/ArmWriterPro-Setup.exe">ArmWriterPro-Setup.exe</a>, then save your documents and close Word.</li>
       <li><strong>Open the file</strong> and follow the steps. No administrator rights are needed. If Windows says “Windows protected your PC”, choose <b>More info</b>, then <b>Run anyway</b>. <a href="#smartscreen">Why does this appear?</a> If your antivirus blocks the file, see <a href="#antivirus">what to do</a>.</li>
       <li><strong>Armenian fonts, if you want them.</strong> Tick <b>Install Armenian fonts for Word</b>, then choose Noto Sans Armenian, Noto Serif Armenian or Handjet. The Ready page lists the families you chose. Setup downloads only those fonts. Start Word again afterwards so they appear in the font list. This needs Windows 10 version 1803 or later.</li>
+      <li><strong>Armenian voice.</strong> From the next version on, Setup downloads the local voice used by <b>Read Aloud</b>. The text stays on this computer.</li>
       <li><strong>Start ArmWriter Pro</strong> with its shortcut on the desktop or in the Start menu. A short start page opens in Word, and the buttons appear at the right end of the <b>Home</b> tab.</li>
     </ol>
     <p><img class="ribbon" src="images/ribbon.png" width="242" height="92" alt="The ArmWriter Pro buttons on the Home tab: ArmWriter Pro, Convert to New, Convert to Old, Check Spelling, Hyphenation and Look Up"></p>
@@ -142,7 +143,21 @@
           <li>Put the cursor in a word and choose <b>Look Up</b>, or type a word in the <b>Dictionary</b> tab. Both spellings work.</li>
           <li>Click a synonym to look it up, or <b>⇄</b> to put it in your document.</li>
         </ol>
-        <p>Synonyms are inserted in their basic form, so add the ending yourself if the word had one. The dictionary has about 19,000 words. For others, use the links to Nayiri.com below the result.</p>
+        <p>Synonyms are inserted in their basic form, so add the ending yourself if the word had one. The dictionary has about 19,000 words. For others, use the links to Nayiri.com below the result. <b>Speak</b> reads the looked-up word aloud on Windows.</p>
+      </div>
+    </article>
+
+    <article class="tool">
+      <div>
+        <h3>Read Aloud</h3>
+        <ol>
+          <li>Open the <b>Read Aloud</b> tab. Choose <b>Read</b> to speak the selected text, or the whole document if nothing is selected.</li>
+          <li>Choose <b>Stop</b> to end the reading.</li>
+          <li>Set the <b>Speed</b> to slow, normal or fast. Speak in the Dictionary uses the same speed.</li>
+        </ol>
+        <p><strong>Coming with the next installer:</strong> the voice is not in the 2.0.1 download yet, so Read Aloud stays silent until the next version is released.</p>
+        <p>This needs the Windows installer, which downloads a local Armenian voice. Word 2016 and later can use it, including LTS and volume-license builds. The text stays on the computer. Classical spelling is read in the new spelling, without changing the document. Mac and Word on the web do not include this voice yet.</p>
+        <p>Reading uses the clipboard, so it replaces what you copied before. If the pane says that the text is ready, press <b>Read</b> again. This can happen with a long document.</p>
       </div>
     </article>
 
@@ -224,8 +239,10 @@
     <h2>Privacy</h2>
     <ul>
       <li>Your text stays on your computer. It is not sent to us or to anyone else, and there is no account and no tracking.</li>
+      <li>If you use Read Aloud, the Windows installer downloads a local Armenian voice. The text to be spoken stays on your computer.</li>
       <li>The program and its dictionaries are loaded from GitHub, and Microsoft’s add-in library from Microsoft. Like any website, they see your internet address. When you look up a word, GitHub sees which part of the alphabet was read, but not the word.</li>
       <li>If you choose Armenian fonts in the Windows installer, those font files are downloaded from this website. GitHub then sees that the files were read, and your internet address.</li>
+      <li>The Windows installer also downloads the Armenian voice files from this website. GitHub then sees that those files were read, and your internet address.</li>
       <li>If you click a Nayiri.com link in the Dictionary tab, that one word is sent to Nayiri.com.</li>
       <li>Your word lists and settings are stored on your computer only.</li>
     </ul>

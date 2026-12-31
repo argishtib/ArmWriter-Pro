@@ -39,6 +39,28 @@
       <button id="tab-spelling" role="tab" aria-controls="panel-spelling" aria-selected="false" data-text="tabSpelling">Spell Checker</button>
       <button id="tab-hyphenation" role="tab" aria-controls="panel-hyphenation" aria-selected="false" data-text="tabHyphenation">Hyphenation</button>
       <button id="tab-dictionary" role="tab" aria-controls="panel-dictionary" aria-selected="false" data-text="tabDictionary">Dictionary</button>
+      <button id="tab-voice" role="tab" aria-controls="panel-voice" aria-selected="false" data-text="tabVoice">Read Aloud</button>
+    </div>
+
+    <div id="panel-voice" role="tabpanel" aria-labelledby="tab-voice" hidden>
+      <section class="card">
+        <h2 data-text="tabVoice">Read Aloud</h2>
+        <p class="hint" data-text="scopeHint"></p>
+        <p class="hint" data-text="voiceHint"></p>
+        <label class="field">
+          <span data-text="voiceSpeed">Speed</span>
+          <select id="voice-speed">
+            <option value="slow" data-text="speedSlow">Slow</option>
+            <option value="normal" data-text="speedNormal" selected>Normal</option>
+            <option value="fast" data-text="speedFast">Fast</option>
+          </select>
+        </label>
+        <div class="row wrap">
+          <button id="read-aloud" class="primary" data-text="readAloud">Read</button>
+          <button id="stop-reading" data-text="stopReading">Stop</button>
+        </div>
+        <p class="hint" data-text="voiceClipboardHint"></p>
+      </section>
     </div>
 
     <div id="panel-dictionary" role="tabpanel" aria-labelledby="tab-dictionary" hidden>
@@ -200,5 +222,8 @@
         </div>
       </section>
     </div>
+
+    <!-- Outside the panels: text in a hidden panel cannot be selected, and the Dictionary tab copies from here too. -->
+    <textarea id="voice-clipboard" class="voice-clipboard" tabindex="-1" aria-hidden="true"></textarea>
   </body>
 </html>

@@ -13,6 +13,9 @@ The Windows installer is not signed, so Windows may say "Windows protected your 
 ## Next
 
 - The Windows installer can download optional Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. You choose the families, and the Ready page lists them before anything is installed.
+- Read Aloud can speak the selected Armenian text, or the whole document, on Windows. The Windows installer downloads a local voice. The text stays on the computer. Word 2016 and later, including LTS builds, can use it. Mac and Word on the web do not include this voice yet.
+- Read Aloud has a slow, normal and fast speed, also used by Speak in the Dictionary. It reads numbers, years, percentages, amounts in drams and common abbreviations as Armenian words.
+- Read and Speak use the clipboard, so they replace what you copied before.
 
 ## Fixed in 2.0.1
 
@@ -31,4 +34,6 @@ The Windows installer is not signed, so Windows may say "Windows protected your 
 ## Known limits
 
 - Tested in Microsoft 365 on Windows only. Other versions from Word 2016 on are expected to work.
+- Read Aloud has not been tested in Word 2016 or 2019. An antivirus program may block its helper, `ArmWriterVoice.exe`, because it is not signed.
+- The words used for numbers and abbreviations in Read Aloud still have to be checked by a fluent reader.
 - The words added to the HySpell spelling data and the Armenian labels still have to be checked by a fluent reader.

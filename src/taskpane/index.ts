@@ -34,6 +34,7 @@ import { Lexicon } from "../engine/lexicon/lexicon";
 import { bindDictionary, lookUpInDocument, renderDictionary } from "./dictionary";
 import { byId, onClick } from "./dom";
 import { bindSpelling, checkSpelling, closeSpelling, renderPersonalWords, renderSpelling, setPairWords } from "./spelling";
+import { bindVoice, setVoiceConverter } from "./voice";
 import { initLanguage, setLanguage, t, translatePage, type Language, type TextKey } from "./i18n";
 
 /** Set by webpack from addin.config.json. */
@@ -83,9 +84,10 @@ const ACTION_BUTTONS = [
   "spell-stop",
   "personal-add",
   "mark-armenian",
+  "read-aloud",
 ];
 
-const TABS = ["orthography", "spelling", "hyphenation", "dictionary"] as const;
+const TABS = ["orthography", "spelling", "hyphenation", "dictionary", "voice"] as const;
 
 const ACTIONS: Record<string, () => Promise<void>> = {
   "convert-new": () => onTab("orthography", () => convert("toReformed")),
@@ -101,6 +103,7 @@ Office.onReady(async () => {
   translatePage();
   loadSpellPrefs();
   bindUi();
+  bindVoice(perform, setStatus);
   customList = loadCustomList();
   renderCustomList();
   setBusy(true);
@@ -115,6 +118,7 @@ Office.onReady(async () => {
     const sources = DICTIONARY_SOURCES.map((name) => new LexiconSource(name, fetchLexiconJson));
     bindDictionary(new Lexicon(converter, sources), perform);
     bindSpelling(converter, { perform, editOptions, notesOf, setStatus });
+    setVoiceConverter(converter);
     setPairWords(wordsOf(customList));
     setStatus(t("ready"));
     setBusy(false);

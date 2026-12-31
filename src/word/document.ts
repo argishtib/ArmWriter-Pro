@@ -82,6 +82,18 @@ export async function readDocumentText(): Promise<string> {
   });
 }
 
+/** Reads the captured selection, or the whole document when nothing was selected. */
+export async function readScopeText(scope: DocumentScope): Promise<string> {
+  if (!scope.range) {
+    return readDocumentText();
+  }
+  return Word.run(scope.range, async (context) => {
+    scope.range!.load("text");
+    await context.sync();
+    return scope.range!.text;
+  });
+}
+
 /** Word refused every change, because the text is protected or the document is open for viewing only. */
 export const isRefused = (result: EditResult): boolean => result.changed === 0 && result.failed.length > 0;
 

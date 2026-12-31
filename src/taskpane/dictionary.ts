@@ -11,6 +11,7 @@ import { readDocumentText } from "../word/document";
 import { captureWord, releaseWord, replaceCapturedWord, type CapturedWord } from "../word/wordAtCursor";
 import { add, addButton, addLink, byId, onClick } from "./dom";
 import { t, type TextKey } from "./i18n";
+import { speakWord } from "./voice";
 
 /** Runs one operation at a time and shows the lines it returns as the status. */
 type Perform = (work: () => Promise<string[]>) => Promise<void>;
@@ -173,6 +174,7 @@ function renderMatch(results: HTMLElement, match: LexiconMatch, open: boolean): 
   if (lexiconKey(other) !== lexiconKey(match.word)) {
     add(heading, "small", ` ${other}`);
   }
+  addButton(card, t("speak"), () => speakWord(match.word), "speak");
   const renderParts = () => {
     // After following a synonym, the word it leads to can be inserted as well.
     if (history.length > 0 && target && lexiconKey(target.word) !== lexiconKey(match.word)) {

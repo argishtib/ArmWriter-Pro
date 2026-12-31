@@ -227,3 +227,12 @@ button.link { border: 0; background: transparent; padding: 0; }
 
 .target { background: #f3e7d4; }
 .links a { display: block; margin-top: 8px; }
+
+.voice-clipboard {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+
+.entry .speak { margin: 8px 0 0; }

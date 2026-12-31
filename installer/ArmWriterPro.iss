@@ -2,6 +2,7 @@
 ;   npm run build
 ;   npm run downloads
 ;   npm run fonts
+;   npm run voice
 ;   ISCC /DAppVersion=2.0.1 installer\ArmWriterPro.iss
 ;
 ; It installs for the current user only, so it needs no administrator rights. The add-in itself is
@@ -14,10 +15,15 @@
 #define Site "https://argishtib.github.io/ArmWriter-Pro/"
 #define AddInId "479e0870-c04f-4784-9d66-4c7580ade72c"
 #define FontUrl Site + "fonts/"
+#define VoiceUrl Site + "voice/"
 
 #include "output\fonts.generated.iss"
 #ifndef FontHashesReady
   #error Run npm run fonts before compiling the installer.
+#endif
+#include "output\voice.generated.iss"
+#ifndef VoiceHashesReady
+  #error Run npm run voice before compiling the installer.
 #endif
 
 [Setup]
@@ -47,7 +53,7 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "hy"; MessagesFile: "compiler:Languages\Armenian.isl"
 
 [Messages]
-en.WelcomeLabel2=This adds ArmWriter Pro to Microsoft Word on this computer, for your Windows account.%n%nIt works in Word 2016 and later, and needs an internet connection.%n%nPlease save your documents and close Word before you continue.
+en.WelcomeLabel2=This adds ArmWriter Pro to Microsoft Word on this computer, for your Windows account.%n%nIt works in Word 2016 and later, and needs an internet connection.%n%nSetup also downloads the Armenian voice for Read Aloud. The text stays on this computer.%n%nPlease save your documents and close Word before you continue.
 en.FinishedLabel=ArmWriter Pro is installed.%n%nStart it with the ArmWriter Pro shortcut. It opens a short start page in Word, and the ArmWriter Pro buttons appear on the Home tab of all your documents until you close Word.
 
 [CustomMessages]
@@ -75,6 +81,12 @@ en.FontNotoSerif=Noto Serif Armenian — reading and print
 hy.FontNotoSerif=Noto Serif Armenian — ընթերցում և տպագրություն
 en.FontHandjet=Handjet — headings
 hy.FontHandjet=Handjet — վերնագրեր
+en.VoiceDownload=Downloading the Armenian voice
+hy.VoiceDownload=Ներբեռնվում է հայերեն ձայնը
+en.VoiceDownloadDesc=Setup is downloading the voice used by Read Aloud.
+hy.VoiceDownloadDesc=Տեղադրումը ներբեռնում է բարձրաձայն կարդալու ձայնը։
+en.VoiceFailed=The Armenian voice could not be downloaded. ArmWriter Pro will still be installed, but Read Aloud will not work until you run Setup again.
+hy.VoiceFailed=Հայերեն ձայնը չհաջողվեց ներբեռնել։ ArmWriter Pro-ն, այնուամենայնիվ, կտեղադրվի, բայց բարձրաձայն կարդալը չի աշխատի, մինչև նորից չգործարկեք տեղադրումը։
 en.FontsNeedChoice=Choose at least one font family, or clear Install Armenian fonts for Word.
 hy.FontsNeedChoice=Ընտրեք առնվազն մեկ տառատեսակ, կամ հանեք «Տեղադրել հայերեն տառատեսակներ Word-ի համար» նշումը։
 en.FontsOldWindows=This version of Windows cannot install fonts for one user. ArmWriter Pro will still be installed.
@@ -98,6 +110,13 @@ Name: "desktop"; Description: "{cm:DesktopShortcut}"
 [Files]
 Source: "output\manifest.xml"; DestDir: "{app}"; Flags: ignoreversion
 Source: "output\ArmWriterPro.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "output\voice\ArmWriterVoice.exe"; DestDir: "{app}\voice"; Flags: ignoreversion
+Source: "output\voice\Piper-LICENSE.md"; DestDir: "{app}\voice\licenses"; Flags: ignoreversion
+Source: "output\voice\espeak-ng-COPYING"; DestDir: "{app}\voice\licenses"; Flags: ignoreversion
+Source: "output\voice\GPL-2.0.txt"; DestDir: "{app}\voice\licenses"; Flags: ignoreversion
+Source: "output\voice\onnxruntime-LICENSE.txt"; DestDir: "{app}\voice\licenses"; Flags: ignoreversion
+Source: "{tmp}\hy_AM-gor-medium.onnx"; DestDir: "{app}\voice"; Flags: external ignoreversion; Check: VoiceReady
+Source: "{tmp}\hy_AM-gor-medium.onnx.json"; DestDir: "{app}\voice"; Flags: external ignoreversion; Check: VoiceReady
 Source: "output\ArmWriter Pro.docx"; DestDir: "{app}"; Attribs: readonly; Flags: ignoreversion overwritereadonly uninsremovereadonly
 Source: "{tmp}\NotoSansArmenian-Regular.ttf"; DestDir: "{userfonts}"; FontInstall: "Noto Sans Armenian"; Flags: external ignoreversion onlyifdoesntexist uninsneveruninstall; Check: FontReadyNotoSans
 Source: "{tmp}\NotoSansArmenian-Bold.ttf"; DestDir: "{userfonts}"; FontInstall: "Noto Sans Armenian Bold"; Flags: external ignoreversion onlyifdoesntexist uninsneveruninstall; Check: FontReadyNotoSans
@@ -115,6 +134,20 @@ Name: "{userdesktop}\ArmWriter Pro"; Filename: "{app}\ArmWriter Pro.docx"; IconF
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Office\16.0\WEF\Developer"; ValueType: string; ValueName: "{#AddInId}"; ValueData: "{app}\manifest.xml"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\armwriter-voice"; ValueType: string; ValueName: ""; ValueData: "URL:ArmWriter Voice Protocol"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\armwriter-voice"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\armwriter-voice\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\voice\ArmWriterVoice.exe"" ""%1"""
+
+[UninstallRun]
+Filename: "{app}\voice\ArmWriterVoice.exe"; Parameters: "armwriter-voice:stop"; Flags: runhidden skipifdoesntexist; RunOnceId: "StopVoice"
+
+; Piper is unpacked after the files are copied, and the helper writes its log and temporary audio later,
+; so the uninstaller does not know about them.
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\voice"
+Type: filesandordirs; Name: "{localappdata}\ArmWriter Pro\voice"
+Type: dirifempty; Name: "{localappdata}\ArmWriter Pro"
+Type: dirifempty; Name: "{app}"
 
 [Run]
 Filename: "{app}\ArmWriter Pro.docx"; Description: "{cm:OpenNow}"; Flags: postinstall shellexec nowait skipifsilent
@@ -133,12 +166,15 @@ var
   FontsHint: TNewStaticText;
   FontsList: TNewCheckListBox;
   DownloadPage: TDownloadWizardPage;
+  VoiceDownloadPage: TDownloadWizardPage;
   FontsReady: array[0..2] of Boolean;
   FontsInstalled: Boolean;
   FontsFailed: String;
   OldWindowsTold: Boolean;
+  VoiceInstalled: Boolean;
 
 function DownloadChosenFonts(): Boolean; forward;
+function DownloadVoice(): Boolean; forward;
 
 { Word 2016, 2019, 2021, 2024 and Microsoft 365 are all version 16. }
 function IsWordSupported(): Boolean;
@@ -190,6 +226,11 @@ end;
 function FontReadyHandjet(): Boolean;
 begin
   Result := FontsReady[FontHandjet];
+end;
+
+function VoiceReady(): Boolean;
+begin
+  Result := VoiceInstalled;
 end;
 
 function FamilyTitle(Index: Integer): String;
@@ -253,6 +294,39 @@ begin
 
   DownloadPage := CreateDownloadPage(CustomMessage('FontsDownload'), CustomMessage('FontsDownloadDesc'), nil);
   DownloadPage.ShowBaseNameInsteadOfUrl := True;
+  VoiceDownloadPage := CreateDownloadPage(CustomMessage('VoiceDownload'), CustomMessage('VoiceDownloadDesc'), nil);
+  VoiceDownloadPage.ShowBaseNameInsteadOfUrl := True;
+end;
+
+function DownloadVoice(): Boolean;
+var
+  Error: String;
+begin
+  Result := True;
+  VoiceInstalled := False;
+  VoiceDownloadPage.Clear;
+  VoiceDownloadPage.Add('{#VoiceUrl}piper_windows_amd64.zip', 'piper_windows_amd64.zip', '{#Hash_piper_windows_amd64_zip}');
+  VoiceDownloadPage.Add('{#VoiceUrl}hy_AM-gor-medium.onnx', 'hy_AM-gor-medium.onnx', '{#Hash_hy_AM_gor_medium_onnx}');
+  VoiceDownloadPage.Add('{#VoiceUrl}hy_AM-gor-medium.onnx.json', 'hy_AM-gor-medium.onnx.json', '{#Hash_hy_AM_gor_medium_onnx_json}');
+  VoiceDownloadPage.Show;
+  try
+    try
+      VoiceDownloadPage.Download;
+      VoiceInstalled := True;
+    except
+      if VoiceDownloadPage.AbortedByUser then
+        Result := False
+      else
+      begin
+        Error := CustomMessage('VoiceFailed');
+        Log(GetExceptionMessage);
+        SuppressibleMsgBox(Error, mbInformation, MB_OK, IDOK);
+        Result := True;
+      end;
+    end;
+  finally
+    VoiceDownloadPage.Hide;
+  end;
 end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;
@@ -296,7 +370,11 @@ begin
     end;
   end
   else if CurPageID = wpReady then
+  begin
     Result := DownloadChosenFonts();
+    if Result then
+      Result := DownloadVoice();
+  end;
 end;
 
 function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo,
@@ -425,6 +503,22 @@ begin
     WizardForm.FinishedLabel.Caption := CustomMessage('FinishedFonts');
 end;
 
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ResultCode: Integer;
+begin
+  if (CurStep = ssPostInstall) and VoiceInstalled then
+  begin
+    if not Exec('powershell.exe',
+      '-NoProfile -ExecutionPolicy Bypass -Command "Add-Type -AssemblyName System.IO.Compression.FileSystem; $dest = ''' + ExpandConstant('{app}\voice') + '''; $zip = ''' + ExpandConstant('{tmp}\piper_windows_amd64.zip') + '''; if (Test-Path (Join-Path $dest ''piper'')) { Remove-Item -Recurse -Force (Join-Path $dest ''piper'') }; [IO.Compression.ZipFile]::ExtractToDirectory($zip, $dest)"',
+      '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+    begin
+      VoiceInstalled := False;
+      SuppressibleMsgBox(CustomMessage('VoiceFailed'), mbInformation, MB_OK, IDOK);
+    end;
+  end;
+end;
+
 function InitializeSetup(): Boolean;
 begin
   Result := IsWordSupported() or
@@ -433,6 +527,9 @@ end;
 
 { Word reads the list of add-ins when it starts. }
 function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Voice: String;
+  ResultCode: Integer;
 begin
   Result := '';
   while FindWindowByClassName('OpusApp') <> 0 do
@@ -441,4 +538,8 @@ begin
       Result := CustomMessage('WordOpen');
       Exit;
     end;
+  { A reading that is still going on keeps the old voice files in use. }
+  Voice := ExpandConstant('{app}\voice\ArmWriterVoice.exe');
+  if FileExists(Voice) then
+    Exec(Voice, 'armwriter-voice:stop', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
