@@ -138,9 +138,6 @@ Root: HKCU; Subkey: "Software\Classes\armwriter-voice"; ValueType: string; Value
 Root: HKCU; Subkey: "Software\Classes\armwriter-voice"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKCU; Subkey: "Software\Classes\armwriter-voice\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\voice\ArmWriterVoice.exe"" ""%1"""
 
-[UninstallRun]
-Filename: "{app}\voice\ArmWriterVoice.exe"; Parameters: "armwriter-voice:stop"; Flags: runhidden skipifdoesntexist; RunOnceId: "StopVoice"
-
 ; Piper is unpacked after the files are copied, and the helper writes its log and temporary audio later,
 ; so the uninstaller does not know about them.
 [UninstallDelete]
@@ -519,6 +516,40 @@ begin
   end;
 end;
 
+{ Ends a reading, because it keeps the voice files in use. This does not start the helper: an antivirus
+  program can hold that back, and Setup would wait for it. The names are the ones in ArmWriterVoice.cs. }
+function OpenEvent(Access: LongWord; Inherit: LongBool; Name: String): THandle;
+  external 'OpenEventW@kernel32.dll stdcall';
+function SetEvent(Event: THandle): LongBool;
+  external 'SetEvent@kernel32.dll stdcall';
+function CloseHandle(Handle: THandle): LongBool;
+  external 'CloseHandle@kernel32.dll stdcall';
+
+procedure StopVoice();
+var
+  Event: THandle;
+  I: Integer;
+begin
+  Event := OpenEvent(2, False, 'Local\ArmWriterVoice.Stop');
+  if Event <> 0 then
+  begin
+    SetEvent(Event);
+    CloseHandle(Event);
+  end;
+  for I := 1 to 50 do
+  begin
+    if not CheckForMutexes('Local\ArmWriterVoice.Speaking') then
+      Exit;
+    Sleep(100);
+  end;
+end;
+
+function InitializeUninstall(): Boolean;
+begin
+  StopVoice();
+  Result := True;
+end;
+
 function InitializeSetup(): Boolean;
 begin
   Result := IsWordSupported() or
@@ -527,9 +558,6 @@ end;
 
 { Word reads the list of add-ins when it starts. }
 function PrepareToInstall(var NeedsRestart: Boolean): String;
-var
-  Voice: String;
-  ResultCode: Integer;
 begin
   Result := '';
   while FindWindowByClassName('OpusApp') <> 0 do
@@ -538,8 +566,5 @@ begin
       Result := CustomMessage('WordOpen');
       Exit;
     end;
-  { A reading that is still going on keeps the old voice files in use. }
-  Voice := ExpandConstant('{app}\voice\ArmWriterVoice.exe');
-  if FileExists(Voice) then
-    Exec(Voice, 'armwriter-voice:stop', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  StopVoice();
 end;

@@ -1,7 +1,14 @@
 import { hasArmenian } from "../engine/armenian";
 import type { OrthographyConverter } from "../engine/orthography/converter";
 import { speechPayload } from "../engine/voice/prepare";
-import { speakCommand, voiceProtocolUrl, type VoiceCommand, type VoiceSpeed } from "../engine/voice/protocol";
+import {
+  speakCommand,
+  speechRequest,
+  STOP_REQUEST,
+  voiceProtocolUrl,
+  type VoiceCommand,
+  type VoiceSpeed,
+} from "../engine/voice/protocol";
 import { captureScope, readScopeText, releaseScope } from "../word/document";
 import { byId, onClick } from "./dom";
 import { t } from "./i18n";
@@ -11,18 +18,22 @@ type Perform = (work: () => Promise<string[]>) => Promise<void>;
 const SPEED_KEY = "armenian-orthography-voice-speed";
 /** Text that waits for a second click is dropped after this time, because the document may have changed. */
 const WAITING_TIME = 60000;
+/** Word asks once whether the pane may open the voice helper. A narrower pane cuts off the Open button. */
+const PROMPT_WIDTH = 500;
 
 let converter: OrthographyConverter | null = null;
 let perform: Perform;
 let setStatus: (message: string) => void;
 /** Prepared text that could not be copied, because reading a long document outlasted the click. */
 let waiting: { payload: string; since: number } | null = null;
+let lastRequest = 0;
 
 export function bindVoice(run: Perform, status: (message: string) => void): void {
   perform = run;
   setStatus = status;
   onClick("read-aloud", () => void readAloud());
   onClick("stop-reading", () => stopReading());
+  onClick("tab-voice", makeRoomForPrompt);
   loadSpeed();
   byId("voice-speed").addEventListener("change", saveSpeed);
 }
@@ -81,7 +92,9 @@ export function stopReading(): void {
     return;
   }
   waiting = null;
-  launchVoice("stop");
+  if (!copyText(STOP_REQUEST)) {
+    launchVoice("stop");
+  }
   setStatus(t("voiceStopped"));
 }
 
@@ -91,15 +104,29 @@ function preparePayload(text: string): string {
 
 /** Hands the text to the Windows helper. Returns false if the browser refused to copy it. */
 function speakPayload(payload: string): boolean {
-  if (!copyText(payload)) {
+  const command = speakCommand(chosenSpeed());
+  lastRequest = Math.max(Date.now(), lastRequest + 1);
+  if (!copyText(speechRequest(command, lastRequest, payload))) {
     return false;
   }
-  launchVoice(speakCommand(chosenSpeed()));
+  makeRoomForPrompt();
+  launchVoice(command);
   return true;
 }
 
 function canUseWindowsVoice(): boolean {
   return Office.context.platform === Office.PlatformType.PC;
+}
+
+/** Widens a narrow pane. Older Word versions cannot do this, and Word ignores more than half its window. */
+function makeRoomForPrompt(): void {
+  if (window.innerWidth >= PROMPT_WIDTH || !canUseWindowsVoice()) {
+    return;
+  }
+  const supported = Office.context.requirements.isSetSupported("TaskPaneApi", "1.1");
+  if (supported) {
+    Office.extensionLifeCycle.taskpane.setWidth(PROMPT_WIDTH);
+  }
 }
 
 function copyText(text: string): boolean {

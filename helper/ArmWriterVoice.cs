@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Media;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
@@ -39,7 +40,7 @@ internal static class ArmWriterVoice
             {
                 return 1;
             }
-            return command == "stop" ? Stop() : Speak(command);
+            return command == "stop" ? Stop() : Speak();
         }
         catch (Exception error)
         {
@@ -82,15 +83,33 @@ internal static class ArmWriterVoice
         return null;
     }
 
-    /* Requests. Every command writes a new ticket, and a reading goes on only while its own ticket
-       is the latest one. So the newest click always wins, and Stop also works during preparation. */
+    /* Requests. The pane puts each request on the clipboard: a line such as armwriter-voice:speak#123 and
+       the passages, or only armwriter-voice:stop. An antivirus program can hold back every start of this
+       program for many seconds. So a reading that is already going on watches the clipboard itself, and a
+       start that comes late finds that its request was stopped or read already. */
 
+    private const string StopEventName = "Local\\ArmWriterVoice.Stop";
+    private const string SpeakingName = "Local\\ArmWriterVoice.Speaking";
+
+    private sealed class Request
+    {
+        internal string Command;
+        internal string Id;
+        internal string[] Passages;
+    }
+
+    private static EventWaitHandle stopEvent;
+    private static uint seenClipboard;
+    private static bool interrupted;
+    private static Request next;
+
+    /// The stop link starts this program. The pane needs it only if it cannot write to the clipboard.
     private static int Stop()
     {
-        TakeTicket();
-        // Setup and the uninstaller wait for this, so that no file is in use when they go on.
-        using (Mutex mutex = SpeakingMutex())
+        using (EventWaitHandle signal = new EventWaitHandle(false, EventResetMode.ManualReset, StopEventName))
+        using (Mutex mutex = new Mutex(false, SpeakingName))
         {
+            signal.Set();
             if (Acquire(mutex, 3000))
             {
                 mutex.ReleaseMutex();
@@ -99,37 +118,65 @@ internal static class ArmWriterVoice
         return 0;
     }
 
-    private static int Speak(string command)
+    private static int Speak()
     {
-        string ticket = TakeTicket();
-        string text = TakeClipboardText();
-        if (text == null)
+        bool stopped;
+        Request request = WaitForRequest(out stopped);
+        if (request == null)
         {
-            WriteLog("No Armenian text was on the clipboard.");
-            return 1;
-        }
-        string[] passages = text.Replace("\r\n", "\n").Split(new[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
-        using (Mutex mutex = SpeakingMutex())
-        {
-            if (!Acquire(mutex, 5000))
+            if (!stopped)
             {
-                WriteLog("An earlier reading did not stop.");
-                return 1;
+                WriteLog("There was no text to read on the clipboard.");
+            }
+            Trace(stopped ? "already stopped" : "no request");
+            return stopped ? 0 : 1;
+        }
+        using (Mutex mutex = new Mutex(false, SpeakingName))
+        {
+            // An earlier reading sees the new request on the clipboard too, and then reads it itself.
+            for (int i = 0; !Acquire(mutex, 100); i++)
+            {
+                if (LastRead().StartsWith(request.Id + " ", StringComparison.Ordinal))
+                {
+                    Trace("already being read");
+                    return 0;
+                }
+                if (i == 50)
+                {
+                    WriteLog("An earlier reading did not stop.");
+                    return 1;
+                }
             }
             try
             {
-                return Read(passages, command, ticket) ? 0 : 1;
+                if (LastRead() == request.Id + " done")
+                {
+                    Trace("already read");
+                    return 0;
+                }
+                using (stopEvent = new EventWaitHandle(false, EventResetMode.ManualReset, StopEventName))
+                {
+                    stopEvent.Reset();
+                    bool passed = true;
+                    while (request != null)
+                    {
+                        interrupted = false;
+                        seenClipboard = 0;
+                        next = null;
+                        SetLastRead(request.Id + " reading");
+                        Trace("request " + request.Id);
+                        passed = Read(request);
+                        SetLastRead(request.Id + " done");
+                        request = next;
+                    }
+                    return passed ? 0 : 1;
+                }
             }
             finally
             {
                 mutex.ReleaseMutex();
             }
         }
-    }
-
-    private static Mutex SpeakingMutex()
-    {
-        return new Mutex(false, "Local\\ArmWriterVoice.Speaking");
     }
 
     private static bool Acquire(Mutex mutex, int milliseconds)
@@ -144,58 +191,108 @@ internal static class ArmWriterVoice
         }
     }
 
-    private static string TakeTicket()
+    /// True once the user stopped this reading or asked for another one.
+    private static bool Interrupted(Request current)
     {
-        string ticket = Guid.NewGuid().ToString("N");
-        Directory.CreateDirectory(WorkDir());
-        for (int attempt = 0; ; attempt++)
+        if (interrupted)
         {
-            try
-            {
-                File.WriteAllText(TicketPath(), ticket);
-                return ticket;
-            }
-            catch (IOException)
-            {
-                if (attempt == 20)
-                {
-                    throw;
-                }
-                Thread.Sleep(10);
-            }
+            return true;
         }
+        if (stopEvent.WaitOne(0))
+        {
+            interrupted = true;
+            return true;
+        }
+        uint sequence = GetClipboardSequenceNumber();
+        if (sequence != 0 && sequence == seenClipboard)
+        {
+            return false;
+        }
+        string text = ReadClipboard();
+        if (text == null)
+        {
+            // Another program is using the clipboard. The next check tries again.
+            return false;
+        }
+        seenClipboard = sequence;
+        if (IsStopRequest(text))
+        {
+            interrupted = true;
+            ClearClipboard();
+            return true;
+        }
+        Request found = ParseRequest(text);
+        if (found != null && found.Id != current.Id)
+        {
+            interrupted = true;
+            next = found;
+        }
+        return interrupted;
     }
 
-    private static bool IsLatest(string ticket)
+    private static bool IsStopRequest(string text)
+    {
+        return text.Length < 60 && ParseVoiceProtocol(text) == "stop";
+    }
+
+    private static Request ParseRequest(string text)
+    {
+        string[] parts = text.Replace("\r\n", "\n").Split(new[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
+        int mark = parts.Length > 1 ? parts[0].IndexOf('#') : -1;
+        if (mark < 0 || !HasArmenian(text))
+        {
+            return null;
+        }
+        Request request = new Request();
+        request.Command = ParseVoiceProtocol(parts[0].Substring(0, mark));
+        request.Id = parts[0].Substring(mark + 1).Trim();
+        if (request.Command == null || request.Command == "stop" || request.Id.Length == 0 || request.Id.Length > 20)
+        {
+            return null;
+        }
+        foreach (char ch in request.Id)
+        {
+            if (ch < '0' || ch > '9')
+            {
+                return null;
+            }
+        }
+        request.Passages = new string[parts.Length - 1];
+        Array.Copy(parts, 1, request.Passages, 0, request.Passages.Length);
+        return request;
+    }
+
+    /// The number of the last request, and whether its reading ended. A start that was killed leaves "reading".
+    private static string LastRead()
     {
         try
         {
-            using (FileStream file = new FileStream(TicketPath(), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-            using (StreamReader reader = new StreamReader(file))
-            {
-                string latest = reader.ReadToEnd();
-                // An empty file is being written at this moment. The next check sees the new ticket.
-                return latest.Length == 0 || latest == ticket;
-            }
+            return File.ReadAllText(LastReadPath());
         }
-        catch (FileNotFoundException)
+        catch (Exception)
         {
-            return false;
+            return "";
         }
-        catch (DirectoryNotFoundException)
+    }
+
+    private static void SetLastRead(string value)
+    {
+        try
         {
-            return false;
+            Directory.CreateDirectory(WorkDir());
+            File.WriteAllText(LastReadPath(), value);
         }
-        catch (IOException)
+        catch (Exception)
         {
-            return true;
+            // At worst, a repeated click is read again.
         }
     }
 
     /* Reading */
 
-    private static bool Read(string[] passages, string command, string ticket)
+    private static bool Read(Request request)
     {
+        string[] passages = request.Passages;
         string root = AppDomain.CurrentDomain.BaseDirectory;
         string audio = Path.Combine(root, AudioFolder);
         if (!File.Exists(Path.Combine(root, "piper", "piper.exe")) || !File.Exists(Path.Combine(root, Model)))
@@ -207,7 +304,7 @@ internal static class ArmWriterVoice
         Directory.CreateDirectory(audio);
         try
         {
-            using (Synthesizer piper = new Synthesizer(root, command))
+            using (Synthesizer piper = new Synthesizer(root, request.Command))
             {
                 int sent = 0;
                 for (int i = 0; i < passages.Length; i++)
@@ -220,7 +317,7 @@ internal static class ArmWriterVoice
                     }
                     while (!piper.WaitFor(i + 1, PollMilliseconds))
                     {
-                        if (!IsLatest(ticket))
+                        if (Interrupted(request))
                         {
                             Trace("stopped during preparation");
                             return true;
@@ -233,7 +330,7 @@ internal static class ArmWriterVoice
                     }
                     string wav = Path.Combine(audio, i + ".wav");
                     Trace("play " + i);
-                    if (!Play(wav, ticket))
+                    if (!Play(wav, request))
                     {
                         Trace("stopped during playback");
                         return true;
@@ -251,7 +348,7 @@ internal static class ArmWriterVoice
     }
 
     /// Plays one file. Returns false if a newer command ended it.
-    private static bool Play(string wav, string ticket)
+    private static bool Play(string wav, Request request)
     {
         using (SoundPlayer player = new SoundPlayer(wav))
         using (ManualResetEvent done = new ManualResetEvent(false))
@@ -274,7 +371,7 @@ internal static class ArmWriterVoice
             bool finished = true;
             while (!done.WaitOne(PollMilliseconds))
             {
-                if (!IsLatest(ticket))
+                if (Interrupted(request))
                 {
                     finished = false;
                     player.Stop();
@@ -286,7 +383,7 @@ internal static class ArmWriterVoice
             {
                 throw new InvalidOperationException("The sound could not be played.", failure);
             }
-            return finished && IsLatest(ticket);
+            return finished && !Interrupted(request);
         }
     }
 
@@ -420,30 +517,30 @@ internal static class ArmWriterVoice
     }
 
     /* Clipboard. The pane has already replaced what the user had copied, so that cannot be put back.
-       The text to read is removed again, so it does not stay there. */
+       The text to read stays there: Norton runs an unknown program once to check it and then again for
+       real, and if the first run cleared the clipboard, the second one would have nothing to read. */
 
-    private static string TakeClipboardText()
+    private static Request WaitForRequest(out bool stopped)
     {
+        stopped = false;
         for (int i = 0; i < 20; i++)
         {
             string text = ReadClipboard();
-            if (HasArmenian(text))
+            if (text != null)
             {
-                try
+                stopped = IsStopRequest(text);
+                Request request = stopped ? null : ParseRequest(text);
+                if (stopped || request != null)
                 {
-                    Clipboard.Clear();
+                    return request;
                 }
-                catch (Exception)
-                {
-                    // Another program is using the clipboard. Reading can go on.
-                }
-                return text;
             }
             Thread.Sleep(PollMilliseconds);
         }
         return null;
     }
 
+    /// Returns null if the clipboard cannot be read at this moment.
     private static string ReadClipboard()
     {
         try
@@ -452,9 +549,24 @@ internal static class ArmWriterVoice
         }
         catch (Exception)
         {
-            return "";
+            return null;
         }
     }
+
+    private static void ClearClipboard()
+    {
+        try
+        {
+            Clipboard.Clear();
+        }
+        catch (Exception)
+        {
+            // The stop marker stays there until something else is copied.
+        }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern uint GetClipboardSequenceNumber();
 
     private static bool HasArmenian(string text)
     {
@@ -475,9 +587,9 @@ internal static class ArmWriterVoice
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ArmWriter Pro", "voice");
     }
 
-    private static string TicketPath()
+    private static string LastReadPath()
     {
-        return Path.Combine(WorkDir(), "latest.txt");
+        return Path.Combine(WorkDir(), "last-read.txt");
     }
 
     private static void DeleteFile(string path)

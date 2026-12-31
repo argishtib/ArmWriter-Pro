@@ -46,6 +46,11 @@ function writeClipboard(text) {
   }
 }
 
+let number = Date.now();
+/** Copies a request the way the pane does. */
+const request = (passages, command = "speak") =>
+  writeClipboard([`armwriter-voice:${command}#${(number += 1)}`, ...passages].join("\n\n"));
+
 function check(name, passed, detail = "") {
   console.log(`${passed ? "ok  " : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`);
   failures += passed ? 0 : 1;
@@ -71,7 +76,9 @@ const trace = (pid) =>
     .filter((match) => match && Number(match[2]) === pid)
     .map((match) => ({ at: Number(match[1]), what: match[3] }));
 
-async function waitForTrace(pid, what, limit = 15000) {
+const has = (pid, what) => trace(pid).some((line) => line.what === what);
+
+async function waitForTrace(pid, what, limit = 90000) {
   const end = Date.now() + limit;
   while (Date.now() < end) {
     if (trace(pid).some((line) => line.what === what)) {
@@ -123,7 +130,7 @@ try {
     check(`parse ${url}`, run.stdout.trim() === expected && run.status === (expected ? 0 : 1));
   }
 
-  writeClipboard(passages.join("\n\n"));
+  request(passages);
   let run = await start("armwriter-voice:speak").done;
   let steps = trace(run.pid);
   const plays = steps.filter((step) => /^play \d/.test(step.what));
@@ -134,37 +141,49 @@ try {
   }
   check("starts within 4 seconds", plays[0].at - steps[0].at < 4000, `${plays[0].at - steps[0].at} ms after Piper starts`);
   check("no gap between passages", gaps.every((gap) => gap < 100), `${gaps.join(", ")} ms`);
-  check("removes the text from the clipboard", readClipboard() === "");
+  check("leaves the text on the clipboard for a second run", readClipboard().includes(passages[0]));
   check("leaves no audio and no Piper", cleaned());
 
-  writeClipboard(long.join("\n\n"));
+  run = await start("armwriter-voice:speak").done;
+  check("a late start does not read the same request again", run.code === 0 && has(run.pid, "already read") && !has(run.pid, "play 0"));
+
+  request(long, "speak-slow");
   let reading = start("armwriter-voice:speak-slow");
   check("sends the first passages", await waitForTrace(reading.pid, "sent 2"));
   let stop = await start("armwriter-voice:stop").done;
   run = await reading.done;
-  steps = trace(run.pid).map((step) => step.what);
-  check("Stop during preparation", steps.includes("stopped during preparation") && !steps.includes("play 0"), `${stop.seconds.toFixed(2)} s`);
+  check("the stop link ends a reading", trace(run.pid).some((step) => /^stopped/.test(step.what)), `${stop.seconds.toFixed(2)} s`);
   check("leaves no audio and no Piper", cleaned());
 
-  writeClipboard(long.join("\n\n"));
+  request(long);
   reading = start("armwriter-voice:speak");
   await waitForTrace(reading.pid, "play 0");
   await sleep(700);
   check("prepares at most two passages ahead", !trace(reading.pid).some((step) => step.what === "sent 3"));
-  stop = await start("armwriter-voice:stop").done;
+  writeClipboard("armwriter-voice:stop");
+  const stoppedAt = Date.now();
   run = await reading.done;
-  check("Stop during playback", trace(run.pid).some((step) => step.what === "stopped during playback"), `${stop.seconds.toFixed(2)} s`);
+  check("Stop through the clipboard", has(run.pid, "stopped during playback"), `ended ${Date.now() - stoppedAt} ms after the copy`);
+  check("removes the stop marker", readClipboard() === "");
   check("leaves no audio and no Piper", cleaned());
 
-  writeClipboard(long.join("\n\n"));
+  writeClipboard("armwriter-voice:stop");
+  run = await start("armwriter-voice:speak").done;
+  check("a start that comes after Stop stays silent", run.code === 0 && has(run.pid, "already stopped"));
+
+  request(long);
   const first = start("armwriter-voice:speak");
   await waitForTrace(first.pid, "play 0");
-  writeClipboard(passages.slice(0, 2).join("\n\n"));
+  request(passages.slice(0, 2), "speak-fast");
   const second = await start("armwriter-voice:speak-fast").done;
   await first.done;
-  check("a second Read ends the first", trace(first.pid).some((step) => step.what === "stopped during playback"));
-  check("and is read to its end", second.code === 0 && trace(second.pid).some((step) => step.what === "played 1"));
+  check("a second Read ends the first", has(first.pid, "stopped during playback"));
+  check("and the running helper reads it to its end", second.code === 0 && has(first.pid, "played 1") && !has(second.pid, "play 0"));
   check("leaves no audio and no Piper", cleaned());
+
+  writeClipboard(passages.join("\n\n"));
+  run = await start("armwriter-voice:speak").done;
+  check("refuses Armenian text that the pane did not send", run.code === 1);
 
   writeClipboard("Only English");
   run = await start("armwriter-voice:speak").done;

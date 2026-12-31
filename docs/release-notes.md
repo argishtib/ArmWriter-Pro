@@ -15,7 +15,7 @@ The Windows installer is not signed, so Windows may say "Windows protected your 
 - The Windows installer can download optional Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. You choose the families, and the Ready page lists them before anything is installed.
 - Read Aloud can speak the selected Armenian text, or the whole document, on Windows. The Windows installer downloads a local voice. The text stays on the computer. Word 2016 and later, including LTS builds, can use it. Mac and Word on the web do not include this voice yet.
 - Read Aloud has a slow, normal and fast speed, also used by Speak in the Dictionary. It reads numbers, years, percentages, amounts in drams and common abbreviations as Armenian words.
-- Read and Speak use the clipboard, so they replace what you copied before.
+- Read, Speak and Stop use the clipboard, so they replace what you copied before.
 
 ## Fixed in 2.0.1
 

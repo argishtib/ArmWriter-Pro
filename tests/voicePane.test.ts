@@ -17,6 +17,8 @@ const body = page.slice(page.indexOf("<body>") + 6, page.indexOf("</body>"));
 let status = "";
 let copied: string[] = [];
 let mayCopy = true;
+let widths: number[] = [];
+let canResize = true;
 
 const perform = async (work: () => Promise<string[]>): Promise<void> => {
   status = (await work()).join("\n");
@@ -30,7 +32,14 @@ beforeEach(() => {
   copied = [];
   mayCopy = true;
   documentText.value = "Բարև ձեզ։";
-  vi.stubGlobal("Office", { context: { platform: "PC" }, PlatformType: { PC: "PC" } });
+  widths = [];
+  canResize = true;
+  window.innerWidth = 329;
+  vi.stubGlobal("Office", {
+    context: { platform: "PC", requirements: { isSetSupported: () => canResize } },
+    PlatformType: { PC: "PC" },
+    extensionLifeCycle: { taskpane: { setWidth: (width: number) => widths.push(width) } },
+  });
   // Like a browser: only a visible text box can be selected and copied.
   document.execCommand = () => {
     const area = document.activeElement as HTMLTextAreaElement;
@@ -43,14 +52,18 @@ beforeEach(() => {
   bindVoice(perform, (message) => (status = message));
   stopReading();
   document.querySelectorAll("iframe").forEach((frame) => frame.remove());
+  copied = [];
 });
+
+/** The copied requests without their numbers. */
+const requests = (): string[] => copied.map((text) => text.replace(/#\d+/, "#"));
 
 describe("read aloud in the pane", () => {
   it("speaks a dictionary word while the Read Aloud tab is hidden", async () => {
     expect(document.getElementById("panel-voice")!.hidden).toBe(true);
     speakWord("տուն");
     await vi.waitFor(() => expect(launched()).toEqual(["armwriter-voice:speak"]));
-    expect(copied).toEqual(["տուն"]);
+    expect(requests()).toEqual(["armwriter-voice:speak#\n\nտուն"]);
   });
 
   it("keeps the text for a second click when the first one has expired", async () => {
@@ -62,7 +75,7 @@ describe("read aloud in the pane", () => {
     mayCopy = true;
     documentText.value = "";
     await readAloud();
-    expect(copied).toEqual(["Բարև ձեզ։"]);
+    expect(requests()).toEqual(["armwriter-voice:speak#\n\nԲարև ձեզ։"]);
     expect(launched()).toEqual(["armwriter-voice:speak"]);
   });
 
@@ -80,7 +93,41 @@ describe("read aloud in the pane", () => {
     mayCopy = true;
     documentText.value = "Նոր տեքստ։";
     await readAloud();
-    expect(copied).toEqual(["Նոր տեքստ։"]);
+    expect(requests()).toEqual(["armwriter-voice:speak#\n\nՆոր տեքստ։"]);
+  });
+
+  it("stops through the clipboard, without starting the helper", () => {
+    stopReading();
+    expect(copied).toEqual(["armwriter-voice:stop"]);
+    expect(launched()).toEqual([]);
+  });
+
+  it("starts the helper to stop only when the clipboard is refused", () => {
+    mayCopy = false;
+    stopReading();
+    expect(launched()).toEqual(["armwriter-voice:stop"]);
+  });
+
+  it("gives every Read a new number", async () => {
+    await readAloud();
+    await readAloud();
+    const numbers = copied.map((text) => Number(/#(\d+)/.exec(text)![1]));
+    expect(numbers[1]).toBeGreaterThan(numbers[0]);
+  });
+
+  it("widens a narrow pane, so that the permission prompt fits", async () => {
+    document.getElementById("tab-voice")!.click();
+    expect(widths).toEqual([500]);
+    window.innerWidth = 500;
+    await readAloud();
+    expect(widths).toEqual([500]);
+  });
+
+  it("still reads when Word cannot widen the pane", async () => {
+    canResize = false;
+    await readAloud();
+    expect(widths).toEqual([]);
+    expect(launched()).toEqual(["armwriter-voice:speak"]);
   });
 
   it("uses the chosen speed everywhere and remembers it", async () => {
