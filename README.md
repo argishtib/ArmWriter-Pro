@@ -17,14 +17,14 @@ Needs Word 2016 or later, or Microsoft 365, and an internet connection.
 ## Install on Windows in three steps
 
 1. Download `ArmWriterPro-Setup.exe`, save your documents and close Word.
-2. Open the file and follow the steps. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**. The installer is not signed with a paid certificate, so Windows does not know its publisher. If your antivirus blocks the file, see [what to do](https://argishtib.github.io/ArmWriter-Pro/#antivirus).
-3. Start ArmWriter Pro with its shortcut. The buttons appear at the right end of the **Home** tab.
+2. Open the file and follow the steps. No administrator rights are needed. You can also choose Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. Setup downloads only the families you tick. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**. The installer is not signed with a paid certificate, so Windows does not know its publisher. If your antivirus blocks the file, see [what to do](https://argishtib.github.io/ArmWriter-Pro/#antivirus).
+3. Start ArmWriter Pro with its shortcut. The buttons appear at the right end of the **Home** tab. If you installed fonts, start Word again first so they appear in the font list.
 
 ![The ArmWriter Pro buttons on the Home tab](site/images/ribbon.png)
 
 After each restart of Word, start ArmWriter Pro once with the shortcut, or choose **Home > Add-ins > ArmWriter Pro**. The buttons then stay in all documents until you close Word.
 
-To uninstall, open **Settings > Apps > Installed apps** in Windows. The guide has the steps for [Mac, Word on the web and organizations](https://argishtib.github.io/ArmWriter-Pro/#install).
+To uninstall, open **Settings > Apps > Installed apps** in Windows. Fonts installed with ArmWriter Pro stay on the computer, because documents may already use them. The guide has the steps for [Mac, Word on the web and organizations](https://argishtib.github.io/ArmWriter-Pro/#install).
 
 ## What it does
 
@@ -98,6 +98,7 @@ npm run typecheck
 npm run dictionary   # rebuilds data/dictionary.txt from data/hyspell
 npm run spelling     # rebuilds data/spelling from data/hyspell and data/additions
 npm run lexicon      # rebuilds data/lexicon from data/hyspell and Armenian Wiktionary (downloads 40 MB once)
+npm run fonts        # downloads the Armenian fonts the Windows installer can offer; needs Python with fontTools
 ```
 
 ### Dictionary data
@@ -114,11 +115,12 @@ Every change on `main` is tested and published as the website, with the add-in u
 2. Push the change, and wait until the website is published.
 3. Push a tag with that version, for example `v2.1.0`. The workflow builds the EXE, ZIP and manifest and creates the release.
 
-To build the downloads on your own computer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and run:
+To build the downloads on your own computer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and Python with `pip install fonttools==4.62.1`, then run:
 
 ```powershell
 npm run build
 npm run downloads
+npm run fonts
 ISCC /DAppVersion=2.0.1 installer\ArmWriterPro.iss
 ```
 

@@ -1,16 +1,24 @@
 ﻿; Windows installer for ArmWriter Pro, made with Inno Setup 6.
 ;   npm run build
 ;   npm run downloads
+;   npm run fonts
 ;   ISCC /DAppVersion=2.0.1 installer\ArmWriterPro.iss
 ;
 ; It installs for the current user only, so it needs no administrator rights. The add-in itself is
 ; a web page: this puts its manifest on the computer and tells Word where the manifest is.
+; Optional Armenian fonts are downloaded from the website during setup.
 
 #ifndef AppVersion
   #error Give the version, for example: ISCC /DAppVersion=2.0.1 installer\ArmWriterPro.iss
 #endif
 #define Site "https://argishtib.github.io/ArmWriter-Pro/"
 #define AddInId "479e0870-c04f-4784-9d66-4c7580ade72c"
+#define FontUrl Site + "fonts/"
+
+#include "output\fonts.generated.iss"
+#ifndef FontHashesReady
+  #error Run npm run fonts before compiling the installer.
+#endif
 
 [Setup]
 AppId={{8C2F6D5B-3B0E-4E0B-9C1D-6A1B7E5F2A90}
@@ -53,6 +61,36 @@ en.NoWord=Setup did not find Word 2016 or later on this computer. ArmWriter Pro 
 hy.NoWord=Այս համակարգչում Word 2016 կամ ավելի նոր տարբերակ չի գտնվել։ ArmWriter Pro-ն չի աշխատում Word 2013-ում և ավելի հին տարբերակներում։%n%nՏեղադրե՞լ, այնուամենայնիվ։
 en.WordOpen=Word is open. Save your documents and close Word, then choose Retry.
 hy.WordOpen=Word-ը բաց է։ Պահպանեք փաստաթղթերը, փակեք Word-ը և կրկնեք։
+en.FontsTitle=Armenian fonts
+hy.FontsTitle=Հայերեն տառատեսակներ
+en.FontsDesc=You can also install Armenian fonts for Word.
+hy.FontsDesc=Կարող եք նաև տեղադրել հայերեն տառատեսակներ Word-ի համար։
+en.FontsCheck=Install Armenian fonts for Word
+hy.FontsCheck=Տեղադրել հայերեն տառատեսակներ Word-ի համար
+en.FontsHint=These fonts appear in Word after you start Word again. Setup downloads only the families you choose.
+hy.FontsHint=Այս տառատեսակները Word-ում կերևան Word-ը նորից բացելուց հետո։ Տեղադրումը ներբեռնում է միայն ձեր ընտրած ընտանիքները։
+en.FontNotoSans=Noto Sans Armenian — text
+hy.FontNotoSans=Noto Sans Armenian — տեքստ
+en.FontNotoSerif=Noto Serif Armenian — reading and print
+hy.FontNotoSerif=Noto Serif Armenian — ընթերցում և տպագրություն
+en.FontHandjet=Handjet — headings
+hy.FontHandjet=Handjet — վերնագրեր
+en.FontsNeedChoice=Choose at least one font family, or clear Install Armenian fonts for Word.
+hy.FontsNeedChoice=Ընտրեք առնվազն մեկ տառատեսակ, կամ հանեք «Տեղադրել հայերեն տառատեսակներ Word-ի համար» նշումը։
+en.FontsOldWindows=This version of Windows cannot install fonts for one user. ArmWriter Pro will still be installed.
+hy.FontsOldWindows=Windows-ի այս տարբերակը չի կարող տառատեսակներ տեղադրել մեկ օգտվողի համար։ ArmWriter Pro-ն, այնուամենայնիվ, կտեղադրվի։
+en.FontsReady=Armenian fonts:
+hy.FontsReady=Հայերեն տառատեսակներ.
+en.FontsNone=Armenian fonts:%n    None
+hy.FontsNone=Հայերեն տառատեսակներ.%n    Ոչ մեկը
+en.FontsDownload=Downloading Armenian fonts
+hy.FontsDownload=Ներբեռնվում են հայերեն տառատեսակները
+en.FontsDownloadDesc=Setup is downloading the fonts you chose.
+hy.FontsDownloadDesc=Տեղադրումը ներբեռնում է ձեր ընտրած տառատեսակները։
+en.FontsFailed=These fonts could not be downloaded: %1.%n%nArmWriter Pro will still be installed.
+hy.FontsFailed=Այս տառատեսակները չհաջողվեց ներբեռնել՝ %1։%n%nArmWriter Pro-ն, այնուամենայնիվ, կտեղադրվի։
+en.FinishedFonts=ArmWriter Pro is installed.%n%nStart Word again to see the Armenian fonts in the font list. Then start ArmWriter Pro with its shortcut.
+hy.FinishedFonts=ArmWriter Pro-ն տեղադրված է։%n%nԿրկին բացեք Word-ը, որպեսզի հայերեն տառատեսակները երևան ցանկում։ Այնուհետև գործարկեք ArmWriter Pro-ն իր դյուրանցումով։
 
 [Tasks]
 Name: "desktop"; Description: "{cm:DesktopShortcut}"
@@ -61,6 +99,15 @@ Name: "desktop"; Description: "{cm:DesktopShortcut}"
 Source: "output\manifest.xml"; DestDir: "{app}"; Flags: ignoreversion
 Source: "output\ArmWriterPro.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "output\ArmWriter Pro.docx"; DestDir: "{app}"; Attribs: readonly; Flags: ignoreversion overwritereadonly uninsremovereadonly
+Source: "{tmp}\NotoSansArmenian-Regular.ttf"; DestDir: "{userfonts}"; FontInstall: "Noto Sans Armenian"; Flags: external ignoreversion onlyifdoesntexist uninsneveruninstall; Check: FontReadyNotoSans
+Source: "{tmp}\NotoSansArmenian-Bold.ttf"; DestDir: "{userfonts}"; FontInstall: "Noto Sans Armenian Bold"; Flags: external ignoreversion onlyifdoesntexist uninsneveruninstall; Check: FontReadyNotoSans
+Source: "{tmp}\NotoSansArmenian-OFL.txt"; DestDir: "{app}\font-licenses"; Flags: external ignoreversion; Check: FontReadyNotoSans
+Source: "{tmp}\NotoSerifArmenian-Regular.ttf"; DestDir: "{userfonts}"; FontInstall: "Noto Serif Armenian"; Flags: external ignoreversion onlyifdoesntexist uninsneveruninstall; Check: FontReadyNotoSerif
+Source: "{tmp}\NotoSerifArmenian-Bold.ttf"; DestDir: "{userfonts}"; FontInstall: "Noto Serif Armenian Bold"; Flags: external ignoreversion onlyifdoesntexist uninsneveruninstall; Check: FontReadyNotoSerif
+Source: "{tmp}\NotoSerifArmenian-OFL.txt"; DestDir: "{app}\font-licenses"; Flags: external ignoreversion; Check: FontReadyNotoSerif
+Source: "{tmp}\Handjet-Regular.ttf"; DestDir: "{userfonts}"; FontInstall: "Handjet"; Flags: external ignoreversion onlyifdoesntexist uninsneveruninstall; Check: FontReadyHandjet
+Source: "{tmp}\Handjet-Bold.ttf"; DestDir: "{userfonts}"; FontInstall: "Handjet Bold"; Flags: external ignoreversion onlyifdoesntexist uninsneveruninstall; Check: FontReadyHandjet
+Source: "{tmp}\Handjet-OFL.txt"; DestDir: "{app}\font-licenses"; Flags: external ignoreversion; Check: FontReadyHandjet
 
 [Icons]
 Name: "{userprograms}\ArmWriter Pro"; Filename: "{app}\ArmWriter Pro.docx"; IconFilename: "{app}\ArmWriterPro.ico"
@@ -76,6 +123,22 @@ Filename: "{#Site}"; Description: "{cm:Guide}"; Flags: postinstall shellexec now
 [Code]
 const
   WordKey = 'SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\Winword.exe';
+  FontNotoSans = 0;
+  FontNotoSerif = 1;
+  FontHandjet = 2;
+
+var
+  FontsPage: TWizardPage;
+  InstallFontsCheck: TNewCheckBox;
+  FontsHint: TNewStaticText;
+  FontsList: TNewCheckListBox;
+  DownloadPage: TDownloadWizardPage;
+  FontsReady: array[0..2] of Boolean;
+  FontsInstalled: Boolean;
+  FontsFailed: String;
+  OldWindowsTold: Boolean;
+
+function DownloadChosenFonts(): Boolean; forward;
 
 { Word 2016, 2019, 2021, 2024 and Microsoft 365 are all version 16. }
 function IsWordSupported(): Boolean;
@@ -94,6 +157,272 @@ begin
     UnpackVersionComponents(Version, Major, Minor, Revision, Build);
     Result := Major >= 16;
   end;
+end;
+
+function CanInstallUserFonts(): Boolean;
+var
+  Version: TWindowsVersion;
+begin
+  GetWindowsVersionEx(Version);
+  Result := (Version.Major > 10) or ((Version.Major = 10) and (Version.Build >= 17134));
+end;
+
+function FontsWanted(): Boolean;
+begin
+  Result := CanInstallUserFonts() and (not WizardSilent()) and InstallFontsCheck.Checked;
+end;
+
+function FamilyWanted(Index: Integer): Boolean;
+begin
+  Result := FontsWanted() and FontsList.Checked[Index];
+end;
+
+function FontReadyNotoSans(): Boolean;
+begin
+  Result := FontsReady[FontNotoSans];
+end;
+
+function FontReadyNotoSerif(): Boolean;
+begin
+  Result := FontsReady[FontNotoSerif];
+end;
+
+function FontReadyHandjet(): Boolean;
+begin
+  Result := FontsReady[FontHandjet];
+end;
+
+function FamilyTitle(Index: Integer): String;
+begin
+  case Index of
+    FontNotoSans: Result := 'Noto Sans Armenian';
+    FontNotoSerif: Result := 'Noto Serif Armenian';
+  else
+    Result := 'Handjet';
+  end;
+end;
+
+procedure InstallFontsCheckClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  FontsList.Enabled := InstallFontsCheck.Checked;
+  FontsHint.Enabled := InstallFontsCheck.Checked;
+  if InstallFontsCheck.Checked then
+  begin
+    for I := 0 to FontsList.Items.Count - 1 do
+      FontsList.Checked[I] := True;
+  end;
+end;
+
+procedure InitializeWizard();
+begin
+  FontsPage := CreateCustomPage(wpSelectTasks, CustomMessage('FontsTitle'), CustomMessage('FontsDesc'));
+
+  InstallFontsCheck := TNewCheckBox.Create(WizardForm);
+  InstallFontsCheck.Parent := FontsPage.Surface;
+  InstallFontsCheck.Left := 0;
+  InstallFontsCheck.Top := 0;
+  InstallFontsCheck.Width := FontsPage.SurfaceWidth;
+  InstallFontsCheck.Height := ScaleY(18);
+  InstallFontsCheck.Caption := CustomMessage('FontsCheck');
+  InstallFontsCheck.Checked := False;
+  InstallFontsCheck.OnClick := @InstallFontsCheckClick;
+
+  FontsHint := TNewStaticText.Create(WizardForm);
+  FontsHint.Parent := FontsPage.Surface;
+  FontsHint.Left := 0;
+  FontsHint.Top := InstallFontsCheck.Top + InstallFontsCheck.Height + ScaleY(8);
+  FontsHint.Width := FontsPage.SurfaceWidth;
+  FontsHint.AutoSize := False;
+  FontsHint.WordWrap := True;
+  FontsHint.Caption := CustomMessage('FontsHint');
+  FontsHint.Enabled := False;
+  WizardForm.AdjustLabelHeight(FontsHint);
+
+  FontsList := TNewCheckListBox.Create(WizardForm);
+  FontsList.Parent := FontsPage.Surface;
+  FontsList.Left := 0;
+  FontsList.Top := FontsHint.Top + FontsHint.Height + ScaleY(8);
+  FontsList.Width := FontsPage.SurfaceWidth;
+  FontsList.Height := FontsPage.SurfaceHeight - FontsList.Top;
+  FontsList.Enabled := False;
+  FontsList.AddCheckBox(CustomMessage('FontNotoSans'), '', 0, False, True, False, True, nil);
+  FontsList.AddCheckBox(CustomMessage('FontNotoSerif'), '', 0, False, True, False, True, nil);
+  FontsList.AddCheckBox(CustomMessage('FontHandjet'), '', 0, False, True, False, True, nil);
+
+  DownloadPage := CreateDownloadPage(CustomMessage('FontsDownload'), CustomMessage('FontsDownloadDesc'), nil);
+  DownloadPage.ShowBaseNameInsteadOfUrl := True;
+end;
+
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := False;
+  if PageID = FontsPage.ID then
+  begin
+    if WizardSilent() then
+      Result := True
+    else if not CanInstallUserFonts() then
+    begin
+      Result := True;
+      if not OldWindowsTold then
+      begin
+        OldWindowsTold := True;
+        SuppressibleMsgBox(CustomMessage('FontsOldWindows'), mbInformation, MB_OK, IDOK);
+      end;
+    end;
+  end;
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  I: Integer;
+  Any: Boolean;
+begin
+  Result := True;
+  if CurPageID = FontsPage.ID then
+  begin
+    if InstallFontsCheck.Checked then
+    begin
+      Any := False;
+      for I := 0 to FontsList.Items.Count - 1 do
+        if FontsList.Checked[I] then
+          Any := True;
+      if not Any then
+      begin
+        SuppressibleMsgBox(CustomMessage('FontsNeedChoice'), mbError, MB_OK, IDOK);
+        Result := False;
+      end;
+    end;
+  end
+  else if CurPageID = wpReady then
+    Result := DownloadChosenFonts();
+end;
+
+function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo,
+  MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
+var
+  I: Integer;
+  Fonts: String;
+begin
+  Result := '';
+  if MemoUserInfoInfo <> '' then
+    Result := Result + MemoUserInfoInfo + NewLine + NewLine;
+  if MemoDirInfo <> '' then
+    Result := Result + MemoDirInfo + NewLine + NewLine;
+  if MemoTypeInfo <> '' then
+    Result := Result + MemoTypeInfo + NewLine + NewLine;
+  if MemoComponentsInfo <> '' then
+    Result := Result + MemoComponentsInfo + NewLine + NewLine;
+  if MemoGroupInfo <> '' then
+    Result := Result + MemoGroupInfo + NewLine + NewLine;
+  if MemoTasksInfo <> '' then
+    Result := Result + MemoTasksInfo + NewLine + NewLine;
+
+  if FontsWanted() then
+  begin
+    Fonts := '';
+    for I := 0 to FontsList.Items.Count - 1 do
+      if FontsList.Checked[I] then
+        Fonts := Fonts + Space + FamilyTitle(I) + NewLine;
+    if Fonts <> '' then
+      Result := Result + CustomMessage('FontsReady') + NewLine + Fonts
+    else
+      Result := Result + CustomMessage('FontsNone') + NewLine;
+  end
+  else
+    Result := Result + CustomMessage('FontsNone') + NewLine;
+end;
+
+procedure AddFontDownload(const FileName, Hash: String);
+begin
+  DownloadPage.Add('{#FontUrl}' + FileName, FileName, Hash);
+end;
+
+function DownloadFamily(Index: Integer): Boolean;
+var
+  Error: String;
+begin
+  Result := False;
+  DownloadPage.Clear;
+  case Index of
+    FontNotoSans:
+      begin
+        AddFontDownload('NotoSansArmenian-Regular.ttf', '{#Hash_NotoSansArmenian_Regular_ttf}');
+        AddFontDownload('NotoSansArmenian-Bold.ttf', '{#Hash_NotoSansArmenian_Bold_ttf}');
+        AddFontDownload('NotoSansArmenian-OFL.txt', '{#Hash_NotoSansArmenian_OFL_txt}');
+      end;
+    FontNotoSerif:
+      begin
+        AddFontDownload('NotoSerifArmenian-Regular.ttf', '{#Hash_NotoSerifArmenian_Regular_ttf}');
+        AddFontDownload('NotoSerifArmenian-Bold.ttf', '{#Hash_NotoSerifArmenian_Bold_ttf}');
+        AddFontDownload('NotoSerifArmenian-OFL.txt', '{#Hash_NotoSerifArmenian_OFL_txt}');
+      end;
+    FontHandjet:
+      begin
+        AddFontDownload('Handjet-Regular.ttf', '{#Hash_Handjet_Regular_ttf}');
+        AddFontDownload('Handjet-Bold.ttf', '{#Hash_Handjet_Bold_ttf}');
+        AddFontDownload('Handjet-OFL.txt', '{#Hash_Handjet_OFL_txt}');
+      end;
+  end;
+
+  DownloadPage.Show;
+  try
+    try
+      DownloadPage.Download;
+      Result := True;
+    except
+      if DownloadPage.AbortedByUser then
+        Result := False
+      else
+      begin
+        Error := FamilyTitle(Index);
+        if FontsFailed <> '' then
+          FontsFailed := FontsFailed + ', ';
+        FontsFailed := FontsFailed + Error;
+        Log(Format('%s: %s', [DownloadPage.LastBaseNameOrUrl, GetExceptionMessage]));
+        Result := False;
+      end;
+    end;
+  finally
+    DownloadPage.Hide;
+  end;
+end;
+
+function DownloadChosenFonts(): Boolean;
+var
+  I: Integer;
+begin
+  Result := True;
+  FontsInstalled := False;
+  FontsFailed := '';
+  for I := 0 to 2 do
+    FontsReady[I] := False;
+
+  if not FontsWanted() then
+    Exit;
+
+  for I := 0 to 2 do
+    if FamilyWanted(I) then
+    begin
+      if DownloadFamily(I) then
+        FontsReady[I] := True
+      else if DownloadPage.AbortedByUser then
+      begin
+        Result := False;
+        Exit;
+      end;
+    end;
+
+  FontsInstalled := FontsReady[0] or FontsReady[1] or FontsReady[2];
+  if FontsFailed <> '' then
+    SuppressibleMsgBox(FmtMessage(CustomMessage('FontsFailed'), [FontsFailed]), mbInformation, MB_OK, IDOK);
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if (CurPageID = wpFinished) and FontsInstalled then
+    WizardForm.FinishedLabel.Caption := CustomMessage('FinishedFonts');
 end;
 
 function InitializeSetup(): Boolean;

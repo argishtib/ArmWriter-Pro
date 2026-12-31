@@ -16,6 +16,7 @@
     "lexicon": "node scripts/build-lexicon.mjs",
     "spelling": "node scripts/build-spelling.mjs",
     "downloads": "node scripts/build-downloads.mjs",
+    "fonts": "node scripts/build-fonts.mjs",
     "site": "node scripts/build-site.mjs",
     "test": "vitest run --config vitest.config.mts",
     "certs": "office-addin-dev-certs install"

@@ -29,6 +29,26 @@ Included in the published scripts so that they run in Internet Explorer 11.
 - License: MIT
 - Full license texts: [licenses/core-js-LICENSE](licenses/core-js-LICENSE) and [licenses/whatwg-fetch-LICENSE](licenses/whatwg-fetch-LICENSE)
 
+## Noto Sans Armenian and Noto Serif Armenian
+
+The Windows installer can download these fonts from the ArmWriter Pro website. The files are not stored in this repository.
+
+- Source: https://github.com/notofonts/armenian, releases `NotoSansArmenian-v2.008` and `NotoSerifArmenian-v2.008`
+- Files: Regular and Bold from the `googlefonts/ttf` folders, plus each family's `OFL.txt`
+- License: SIL Open Font License 1.1
+- Copyright 2022 The Noto Project Authors
+- The website publishes the license files next to the fonts, and the installer copies them to `font-licenses` in the ArmWriter Pro folder.
+
+## Handjet
+
+The Windows installer can download Handjet from the ArmWriter Pro website. The files are not stored in this repository.
+
+- Source: https://github.com/rosettatype/handjet, as published in https://github.com/google/fonts at commit `2ec5664677c3e2fe30c5b6c21df12e50be05e200`
+- Files: static Regular and Bold made from the official variable font `Handjet[ELGR,ELSH,wght].ttf`, plus `OFL.txt`
+- License: SIL Open Font License 1.1
+- Copyright 2018 The Handjet Project Authors
+- The static files are a modified version of the variable font: unused variation data is removed and the names are set to Handjet and Handjet Bold. The license file is published with the fonts and copied by the installer.
+
 ## Not included
 
 - **Armenian Wiktionary:** `scripts/build-lexicon.mjs` can make a second dictionary from it, but that data is not in this repository or in the published add-in. See "Dictionary data" in [README.md](README.md).

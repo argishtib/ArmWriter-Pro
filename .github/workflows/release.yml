@@ -23,10 +23,15 @@ jobs:
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "The tag is $env:GITHUB_REF_NAME, but package.json has version $version." }
           "VERSION=$version" >> $env:GITHUB_ENV
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install fonttools==4.62.1
       - run: npm ci
       - run: npm test
       - run: npm run build
       - run: npm run downloads
+      - run: npm run fonts
       - name: Build the Windows installer
         shell: pwsh
         run: |

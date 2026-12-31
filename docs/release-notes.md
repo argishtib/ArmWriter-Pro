@@ -10,6 +10,10 @@ Needs Word 2016 or later, or Microsoft 365, and an internet connection.
 
 The Windows installer is not signed, so Windows may say "Windows protected your PC". Choose **More info**, then **Run anyway**. After installing, start ArmWriter Pro with its shortcut once each time you start Word.
 
+## Next
+
+- The Windows installer can download optional Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. You choose the families, and the Ready page lists them before anything is installed.
+
 ## Fixed in 2.0.1
 
 - The pane now says so when Word does not allow changes, for example in a document that is open for viewing only

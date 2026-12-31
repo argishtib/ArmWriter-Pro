@@ -5,6 +5,7 @@
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildFonts } from "./build-fonts.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const site = join(root, "site");
@@ -25,4 +26,6 @@ for (const name of readdirSync(site)) {
   }
 }
 cpSync(dist, join(output, "app"), { recursive: true });
+await buildFonts();
+cpSync(join(root, "installer", "output", "fonts"), join(output, "fonts"), { recursive: true });
 console.log("site/_build is ready.");
