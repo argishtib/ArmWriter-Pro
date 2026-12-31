@@ -18,6 +18,7 @@
     },
     downloadWindows: { en: "Download for Windows", hy: "Ներբեռնել Windows-ի համար" },
     downloadMac: { en: "Download for Mac", hy: "Ներբեռնել Mac-ի համար" },
+    latestVersion: { en: "Latest version:", hy: "Վերջին տարբերակը՝" },
     note: {
       en: 'Needs Word 2016 or later, or Microsoft 365, and an internet connection. <a href="#word-versions">Which versions are supported?</a>',
       hy: 'Պետք է Word 2016 կամ ավելի նոր տարբերակ, կամ Microsoft 365, և ինտերնետ կապ։ <a href="#word-versions">Ո՞ր տարբերակներն են աջակցվում։</a>',
@@ -240,10 +241,6 @@
       en: "Set the <b>Speed</b> and the <b>Voice</b>. It is one voice in four pitches. Speak in the Dictionary uses the same settings.",
       hy: "Սահմանեք <b>Speed</b>-ը և <b>Voice</b>-ը։ Դա մեկ ձայն է՝ չորս բարձրությամբ։ Բառարանի Speak-ը օգտագործում է նույն կարգավորումները։",
     },
-    comingVoice: {
-      en: "<strong>Coming with version 2.1.0:</strong> the voice is not in the 2.0.1 download yet.",
-      hy: "<strong>Գալիս է 2.1.0 տարբերակի հետ.</strong> ձայնը դեռ չկա 2.0.1 ներբեռնման մեջ։",
-    },
     readNote: {
       en: "This needs the Windows installer, which downloads a local Armenian voice. Word 2016 and later can use it, including LTS and volume-license builds. The text stays on the computer. Classical spelling is read in the new spelling, without changing the document. Mac and Word on the web do not include this voice yet.",
       hy: "Դրա համար պետք է Windows-ի տեղադրիչը, որը ներբեռնում է տեղային հայերեն ձայն։ Word 2016-ը և ավելի նոր տարբերակները կարող են օգտվել դրանից, ներառյալ LTS և ծավալային արտոնագրով տարբերակները։ Տեքստը մնում է համակարգչում։ Դասական ուղղագրությունը կարդացվում է նոր ուղղագրությամբ՝ առանց փաստաթուղթը փոխելու։ Mac-ը և Word on the web-ը դեռ չունեն այս ձայնը։",
@@ -267,10 +264,6 @@
     dictate3: {
       en: "Choose <b>Stop</b> in the pane. One Undo in Word removes one phrase.",
       hy: "Վահանակում ընտրեք <b>Stop</b>։ Word-ի մեկ Undo-ն հեռացնում է մեկ արտահայտություն։",
-    },
-    comingDictate: {
-      en: "<strong>Coming with version 2.1.0:</strong> dictation is not in the 2.0.1 download yet.",
-      hy: "<strong>Գալիս է 2.1.0 տարբերակի հետ.</strong> թելադրությունը դեռ չկա 2.0.1 ներբեռնման մեջ։",
     },
     dictateNote: {
       en: "This needs the Windows installer with <b>Armenian dictation</b> ticked. If you did not tick it, run Setup again. Your speech is recognized on your computer and never saved. The microphone also turns off when you close Word, or after two minutes of silence.",
@@ -319,13 +312,12 @@
       hy: "Ձեր տարբերակը տեսնելու համար բացեք Word-ը և ընտրեք <b>File &gt; Account</b>։ Mac-ում ընտրեք <b>Word &gt; About Microsoft Word</b>։",
     },
     currentDownload: {
-      en: 'The current download is <b>2.0.1</b>. The files are on the <a href="https://github.com/argishtib/ArmWriter-Pro/releases">GitHub releases</a> page.',
-      hy: 'Ընթացիկ ներբեռնումը <b>2.0.1</b> է։ Ֆայլերը գտնվում են <a href="https://github.com/argishtib/ArmWriter-Pro/releases">GitHub releases</a> էջում։',
+      en: 'The current download is <b data-download-version>2.1.0</b>. The files are on the <a href="https://github.com/argishtib/ArmWriter-Pro/releases">GitHub releases</a> page.',
+      hy: 'Ընթացիկ ներբեռնումը <b data-download-version>2.1.0</b> է։ Ֆայլերը գտնվում են <a href="https://github.com/argishtib/ArmWriter-Pro/releases">GitHub releases</a> էջում։',
     },
-    comingTitle: { en: "Coming next: 2.1.0", hy: "Հաջորդը՝ 2.1.0" },
-    comingBody: {
-      en: "The voice, dictation and the new buttons arrive with the next installer. They are not in the 2.0.1 download yet.",
-      hy: "Ձայնը, թելադրությունը և նոր կոճակները գալիս են հաջորդ տեղադրիչի հետ։ Դրանք դեռ չկան 2.0.1 ներբեռնման մեջ։",
+    v21Body: {
+      en: "Run the new installer to get the voice, dictation and the new buttons.",
+      hy: "Գործարկեք նոր տեղադրիչը՝ ձայնը, թելադրությունը և նոր կոճակները ստանալու համար։",
     },
     v21Dictate: {
       en: "Dictate: speak Armenian, and the text appears at the cursor in Word. It is an optional choice in the Windows installer.",
@@ -490,6 +482,10 @@
     },
   };
 
+  const FALLBACK_VERSION = "2.1.0";
+  const LATEST_RELEASE_URL = "https://api.github.com/repos/argishtib/ArmWriter-Pro/releases/latest";
+  let downloadVersion = FALLBACK_VERSION;
+
   function savedLanguage() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -497,6 +493,31 @@
     } catch (error) {
       return "en";
     }
+  }
+
+  function versionFromTag(tag) {
+    const version = String(tag || "").replace(/^v/i, "");
+    return /^\d+\.\d+\.\d+$/.test(version) ? version : "";
+  }
+
+  function fillDownloadVersion() {
+    document.querySelectorAll("[data-download-version]").forEach((node) => {
+      node.textContent = downloadVersion;
+    });
+  }
+
+  function loadLatestVersion() {
+    fetch(LATEST_RELEASE_URL, { headers: { Accept: "application/vnd.github+json" } })
+      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((release) => {
+        const version = versionFromTag(release && release.tag_name);
+        if (!version) return;
+        downloadVersion = version;
+        fillDownloadVersion();
+      })
+      .catch(() => {
+        // Keep the last known download version already on the page.
+      });
   }
 
   function apply(lang) {
@@ -534,6 +555,7 @@
     } catch (error) {
       // The choice still applies until the page is closed.
     }
+    fillDownloadVersion();
   }
 
   const select = document.getElementById("language");
@@ -541,4 +563,5 @@
     select.addEventListener("change", () => apply(select.value));
   }
   apply(savedLanguage());
+  loadLatestVersion();
 })();

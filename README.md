@@ -17,7 +17,7 @@ Needs Word 2016 or later, or Microsoft 365, and an internet connection.
 ## Install on Windows in three steps
 
 1. Download `ArmWriterPro-Setup.exe`, save your documents and close Word.
-2. Open the file and follow the steps. No administrator rights are needed. From version 2.1.0 on, which is not released yet, Setup downloads the Armenian voice used by Read Aloud. Tick **Armenian dictation** if you want to dictate (130 MB). You can also choose Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. Setup downloads only the families you tick. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**. The installer is not signed with a paid certificate, so Windows does not know its publisher. If your antivirus blocks the file, see [what to do](https://argishtib.github.io/ArmWriter-Pro/#antivirus).
+2. Open the file and follow the steps. No administrator rights are needed. Setup downloads the Armenian voice used by Read Aloud. Tick **Armenian dictation** if you want to dictate (130 MB). You can also choose Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. Setup downloads only the families you tick. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**. The installer is not signed with a paid certificate, so Windows does not know its publisher. If your antivirus blocks the file, see [what to do](https://argishtib.github.io/ArmWriter-Pro/#antivirus).
 3. Start ArmWriter Pro with its shortcut. The buttons appear at the right end of the **Home** tab. If you installed fonts, start Word again first so they appear in the font list.
 
 ![The ArmWriter Pro buttons on the Home tab](site/images/ribbon.png)
@@ -65,8 +65,8 @@ Limits in older versions:
 ## Good to know
 
 - **Privacy:** your text stays on your computer. The program and dictionaries are loaded from GitHub. Looking up a word in HySpell reads one file of several hundred words, so GitHub does not see the word. Searching a Nayiri.com dictionary sends that one word to Nayiri.com. Read Aloud also stays on the computer: the Windows installer adds a local Armenian voice, and the text is not sent to a speech service. Dictation recognizes your speech on the computer, and the sound is never saved.
-- **Read Aloud:** the voice comes with the Windows installer from version 2.1.0 on. Word 2016 and later, including LTS and volume-license builds, can use it. Mac and Word on the web do not include the voice in this version. The text reaches the voice through the clipboard, so Read, Speak and Stop replace what you copied before. The text stays on the clipboard until you press **Stop** or copy something else, and Windows clipboard history (Win+V), if it is on, can keep a copy. A long document may need a second click on **Read**.
-- **Dictation:** this comes with the Windows installer from version 2.1.0 on. Press **Dictate** on the Home tab and speak. Each phrase appears after a pause of about a second, and one Undo removes it. The microphone turns off when you press **Stop**, close Word, or are silent for two minutes. In a test with 200 recordings of Armenian sentences read aloud, about 10% of the words were wrong, so read the text through. It needs about 340 MB of memory while it runs. Start and Stop replace what you copied before.
+- **Read Aloud:** the voice comes with the Windows installer. Word 2016 and later, including LTS and volume-license builds, can use it. Mac and Word on the web do not include the voice in this version. The text reaches the voice through the clipboard, so Read, Speak and Stop replace what you copied before. The text stays on the clipboard until you press **Stop** or copy something else, and Windows clipboard history (Win+V), if it is on, can keep a copy. A long document may need a second click on **Read**.
+- **Dictation:** this comes with the Windows installer. Press **Dictate** on the Home tab and speak. Each phrase appears after a pause of about a second, and one Undo removes it. The microphone turns off when you press **Stop**, close Word, or are silent for two minutes. In a test with 200 recordings of Armenian sentences read aloud, about 10% of the words were wrong, so read the text through. It needs about 340 MB of memory while it runs. Start and Stop replace what you copied before.
 - **Antivirus programs:** the helper for Read Aloud and dictation, `ArmWriterVoice.exe`, is not signed. Norton checked it for up to a minute at its first start. Another antivirus program may block it.
 - **Spell checker:** it looks at single words. It does not check grammar or notice a typing error that is another real word.
 - **Underlines:** the pane can also underline misspelled words in the document where Word supports it. The Word version used for testing refused this function, so underlines are untested. The list in the pane works everywhere.
@@ -119,13 +119,15 @@ npm run test:dictation   # tests dictation in a Word of its own, without the mic
 
 ### Publishing
 
-Every change on `main` is tested and published as the website, with the add-in under `/app`. For a new version with downloads:
+Every change on `main` is tested and published as the website, with the add-in under `/app`. A push of the latest code is incomplete until the matching installer release is public.
 
 1. Set the same version in `package.json` and `manifest.xml` (for example `2.2.0` and `2.2.0.0`), and update `docs/release-notes.md`.
 2. Push the change, and wait until the website is published.
 3. Push a tag with that version, for example `v2.2.0`. The workflow builds the EXE, ZIP and manifest and creates the release.
 
-The speech recognition model is a release of its own. It is published by pushing the tag `dictation-model-1`. If the model changes, update `DICTATION_FILES` in `scripts/build-voice.mjs`, push a tag with the next number, and change `DictationUrl` in the installer.
+If `package.json` already has a version with no GitHub release, push that version tag after the website is live. If the installer, helper, manifest or ribbon changed after that version was already released, bump the patch version first, then push `main` and the new tag.
+
+The speech recognition model is a release of its own. It is published by pushing the tag `dictation-model-1`. If the model changes, update `DICTATION_FILES` in `scripts/build-voice.mjs`, push a tag with the next number, and change `DictationUrl` in the installer. Publish that model release before the installer tag that needs it.
 
 To build the downloads on your own computer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and Python with `pip install fonttools==4.62.1`, then run:
 
