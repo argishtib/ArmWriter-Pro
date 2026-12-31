@@ -16,307 +16,317 @@
 <body>
 <header>
   <div class="wrap">
-    <p class="brand"><img src="app/assets/icon-80.png" alt="" width="40" height="40"> ArmWriter Pro</p>
-    <h1>Armenian writing tools for Microsoft Word</h1>
-    <p class="lead">Check spelling, switch between the old and new orthography, hyphenate, look up words, dictate, and read Armenian aloud without leaving your document. Free and open source.</p>
+    <div class="brand-row">
+      <p class="brand"><img src="app/assets/icon-80.png" alt="" width="40" height="40"> ArmWriter Pro</p>
+      <label class="lang">
+        <span class="visually-hidden" data-i18n="language">Language</span>
+        <select id="language" aria-label="Language / Լեզու">
+          <option value="en">English</option>
+          <option value="hy">Հայերեն</option>
+        </select>
+      </label>
+    </div>
+    <h1 data-i18n="h1">Armenian writing tools for Microsoft Word</h1>
+    <p class="lead" data-i18n="lead">Check spelling, switch between the old and new orthography, hyphenate, look up words, dictate, and read Armenian aloud without leaving your document. Free and open source.</p>
     <div class="downloads">
       <a class="button main" href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/ArmWriterPro-Setup.exe">
         <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 5.48 10.5 4.4v7.1H3V5.48zm8.25-1.2L21 3v8.5h-9.75V4.28zM3 12.5h7.5v7.1L3 18.52V12.5zm8.25 0H21V21l-9.75-1.28V12.5z"/></svg>
-        <span>Download for Windows <small>EXE, 2 MB</small></span>
+        <span><span data-i18n="downloadWindows">Download for Windows</span> <small>EXE, 2 MB</small></span>
       </a>
       <a class="button" href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/ArmWriterPro-Mac.zip">
         <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.37 12.64c.03 3.16 2.77 4.21 2.8 4.22-.02.08-.44 1.5-1.44 2.97-.87 1.27-1.77 2.53-3.19 2.56-1.4.03-1.85-.83-3.45-.83s-2.1.8-3.42.86c-1.37.05-2.42-1.38-3.3-2.64-1.8-2.6-3.17-7.35-1.33-10.56.92-1.59 2.56-2.6 4.34-2.63 1.35-.03 2.63.91 3.45.91s2.38-1.13 4.01-.96c.68.03 2.6.28 3.83 2.08-.1.06-2.29 1.34-2.3 3.99zM14.3 5.4c.73-.88 1.22-2.11 1.09-3.33-1.05.04-2.32.7-3.07 1.58-.68.78-1.27 2.03-1.11 3.23 1.17.09 2.36-.6 3.09-1.48z"/></svg>
-        <span>Download for Mac <small>ZIP</small></span>
+        <span><span data-i18n="downloadMac">Download for Mac</span> <small>ZIP</small></span>
       </a>
       <a class="button" href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/manifest.xml" download>
         <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14A8.1 8.1 0 0 1 4 12c0-.69.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A8.03 8.03 0 0 1 5.08 16zm2.95-8H5.08a8.03 8.03 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66A12.3 12.3 0 0 1 9.5 12c0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>
         <span>Word on the web <small>manifest.xml</small></span>
       </a>
     </div>
-    <p class="note">Needs Word 2016 or later, or Microsoft 365, and an internet connection. <a href="#word-versions">Which versions are supported?</a></p>
+    <p class="note" data-i18n-html="note">Needs Word 2016 or later, or Microsoft 365, and an internet connection. <a href="#word-versions">Which versions are supported?</a></p>
   </div>
 </header>
 
-<nav aria-label="On this page">
+<nav aria-label="On this page" data-i18n-aria="navLabel">
   <div class="wrap">
-    <a href="#features">Features</a>
-    <a href="#install">Install</a>
-    <a href="#use">How to use</a>
-    <a href="#word-versions">Word versions</a>
-    <a href="#versions">Versions</a>
-    <a href="#update">Update and uninstall</a>
-    <a href="#problems">Problems</a>
-    <a href="#privacy">Privacy</a>
+    <a href="#features" data-i18n="navFeatures">Features</a>
+    <a href="#install" data-i18n="navInstall">Install</a>
+    <a href="#use" data-i18n="navUse">How to use</a>
+    <a href="#word-versions" data-i18n="navWord">Word versions</a>
+    <a href="#versions" data-i18n="navVersions">Versions</a>
+    <a href="#update" data-i18n="navUpdate">Update and uninstall</a>
+    <a href="#problems" data-i18n="navProblems">Problems</a>
+    <a href="#privacy" data-i18n="navPrivacy">Privacy</a>
   </div>
 </nav>
 
 <main class="wrap">
   <section id="features">
-    <h2>Features</h2>
-    <p>Every tool works on the <b>selected text</b>, or on the <b>whole document</b> if nothing is selected. The steps are in <a href="#use">How to use</a>.</p>
+    <h2 data-i18n="navFeatures">Features</h2>
+    <p data-i18n-html="featuresIntro">Every tool works on the <b>selected text</b>, or on the <b>whole document</b> if nothing is selected. The steps are in <a href="#use">How to use</a>.</p>
     <ul class="features">
-      <li><a href="#spell-checker"><b>Spell Checker</b></a>. Finds misspelled words in the old or the new spelling and suggests corrections. You can add words to your own dictionary.</li>
-      <li><a href="#orthography"><b>Orthography Switch</b></a>. Converts between the old (classical) and new (reformed) spelling, and asks about words with several possible spellings.</li>
-      <li><a href="#hyphenation"><b>Hyphenation</b></a>. Lets Word break Armenian words at the end of a line, with hidden hyphens.</li>
-      <li><a href="#dictionary"><b>Dictionary</b></a>. Looks up a word in HySpell or in a Nayiri.com dictionary. HySpell shows meanings and synonyms for about 19,000 words, and can put a synonym in your document.</li>
-      <li><a href="#read-aloud"><b>Read Aloud</b></a>. Speaks the selected Armenian text, or the whole document, with a local Windows voice.</li>
-      <li><a href="#dictate"><b>Dictate</b></a>. Writes what you say in Armenian at the cursor, with punctuation. Works on Windows, without internet.</li>
+      <li data-i18n-html="featSpell"><a href="#spell-checker"><b>Spell Checker</b></a>. Finds misspelled words in the old or the new spelling and suggests corrections. You can add words to your own dictionary.</li>
+      <li data-i18n-html="featOrtho"><a href="#orthography"><b>Orthography Switch</b></a>. Converts between the old (classical) and new (reformed) spelling, and asks about words with several possible spellings.</li>
+      <li data-i18n-html="featHyphen"><a href="#hyphenation"><b>Hyphenation</b></a>. Lets Word break Armenian words at the end of a line, with hidden hyphens.</li>
+      <li data-i18n-html="featDict"><a href="#dictionary"><b>Dictionary</b></a>. Looks up a word in HySpell or in a Nayiri.com dictionary. HySpell shows meanings and synonyms for about 19,000 words, and can put a synonym in your document.</li>
+      <li data-i18n-html="featRead"><a href="#read-aloud"><b>Read Aloud</b></a>. Speaks the selected Armenian text, or the whole document, with a local Windows voice.</li>
+      <li data-i18n-html="featDictate"><a href="#dictate"><b>Dictate</b></a>. Writes what you say in Armenian at the cursor, with punctuation. Works on Windows, without internet.</li>
     </ul>
   </section>
 
   <section id="install">
-    <h2>Install</h2>
+    <h2 data-i18n="navInstall">Install</h2>
 
     <h3>Windows</h3>
     <ol class="steps">
-      <li><strong>Download</strong> <a href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/ArmWriterPro-Setup.exe">ArmWriterPro-Setup.exe</a>, then save your documents and close Word.</li>
-      <li><strong>Open the file</strong> and follow the steps. No administrator rights are needed. If Windows says “Windows protected your PC”, choose <b>More info</b>, then <b>Run anyway</b>. <a href="#smartscreen">Why does this appear?</a> If your antivirus blocks the file, see <a href="#antivirus">what to do</a>.</li>
-      <li><strong>Armenian fonts, if you want them.</strong> Tick <b>Install Armenian fonts for Word</b>, then choose Noto Sans Armenian, Noto Serif Armenian or Handjet. The Ready page lists the families you chose. Setup downloads only those fonts. Start Word again afterwards so they appear in the font list. This needs Windows 10 version 1803 or later.</li>
-      <li><strong>Voice and dictation, from version 2.1.0 on.</strong> Setup downloads the voice used by <b>Read Aloud</b>. Tick <b>Armenian dictation</b> if you want to dictate. This downloads another 130 MB.</li>
-      <li><strong>Start ArmWriter Pro</strong> with its shortcut on the desktop or in the Start menu. A short start page opens in Word, and the buttons appear at the right end of the <b>Home</b> tab.</li>
+      <li data-i18n-html="install1"><strong>Download</strong> <a href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/ArmWriterPro-Setup.exe">ArmWriterPro-Setup.exe</a>, then save your documents and close Word.</li>
+      <li data-i18n-html="install2"><strong>Open the file</strong> and follow the steps. No administrator rights are needed. If Windows says “Windows protected your PC”, choose <b>More info</b>, then <b>Run anyway</b>. <a href="#smartscreen">Why does this appear?</a> If your antivirus blocks the file, see <a href="#antivirus">what to do</a>.</li>
+      <li data-i18n-html="install3"><strong>Armenian fonts, if you want them.</strong> Tick <b>Install Armenian fonts for Word</b>, then choose Noto Sans Armenian, Noto Serif Armenian or Handjet. The Ready page lists the families you chose. Setup downloads only those fonts. Start Word again afterwards so they appear in the font list. This needs Windows 10 version 1803 or later.</li>
+      <li data-i18n-html="install4"><strong>Voice and dictation, from version 2.1.0 on.</strong> Setup downloads the voice used by <b>Read Aloud</b>. Tick <b>Armenian dictation</b> if you want to dictate. This downloads another 130 MB.</li>
+      <li data-i18n-html="install5"><strong>Start ArmWriter Pro</strong> with its shortcut on the desktop or in the Start menu. A short start page opens in Word, and the buttons appear at the right end of the <b>Home</b> tab.</li>
     </ol>
-    <p><img class="ribbon" src="images/ribbon.png" width="245" height="78" alt="The ArmWriter Pro buttons on the Home tab: ArmWriter Pro, Orthography, Check Spelling, Hyphenation, Look Up and Dictate"></p>
-    <p class="tip"><b>Each time you restart Word</b>, start ArmWriter Pro once: use the shortcut, or in Word choose <b>Home &gt; Add-ins &gt; ArmWriter Pro</b>. The buttons then stay in all your documents until you close Word.</p>
+    <p><img class="ribbon" src="images/ribbon.png" width="245" height="78" alt="The ArmWriter Pro buttons on the Home tab: ArmWriter Pro, Orthography, Check Spelling, Hyphenation, Look Up and Dictate" data-i18n-alt="altRibbon"></p>
+    <p class="tip" data-i18n-html="installTip"><b>Each time you restart Word</b>, start ArmWriter Pro once: use the shortcut, or in Word choose <b>Home &gt; Add-ins &gt; ArmWriter Pro</b>. The buttons then stay in all your documents until you close Word.</p>
 
     <details>
       <summary>Mac</summary>
-      <p>The Mac package has not been tested on a Mac yet. Please <a href="https://github.com/argishtib/ArmWriter-Pro/issues">tell us</a> how it goes.</p>
+      <p data-i18n-html="macIntro">The Mac package has not been tested on a Mac yet. Please <a href="https://github.com/argishtib/ArmWriter-Pro/issues">tell us</a> how it goes.</p>
       <ol>
-        <li>Download <a href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/ArmWriterPro-Mac.zip">ArmWriterPro-Mac.zip</a> and open it. Open Word once, then quit it.</li>
-        <li>Hold <b>Control</b>, click <b>Install ArmWriter Pro.command</b> and choose <b>Open</b>. If macOS refuses, open <b>System Settings &gt; Privacy &amp; Security</b> and choose <b>Open Anyway</b>.</li>
-        <li>Start Word and choose <b>Home &gt; Add-ins &gt; ArmWriter Pro</b>.</li>
+        <li data-i18n-html="mac1">Download <a href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/ArmWriterPro-Mac.zip">ArmWriterPro-Mac.zip</a> and open it. Open Word once, then quit it.</li>
+        <li data-i18n-html="mac2">Hold <b>Control</b>, click <b>Install ArmWriter Pro.command</b> and choose <b>Open</b>. If macOS refuses, open <b>System Settings &gt; Privacy &amp; Security</b> and choose <b>Open Anyway</b>.</li>
+        <li data-i18n-html="mac3">Start Word and choose <b>Home &gt; Add-ins &gt; ArmWriter Pro</b>.</li>
       </ol>
-      <p>To install by hand instead, copy <code>manifest.xml</code> from the package into <code>~/Library/Containers/com.microsoft.Word/Data/Documents/wef</code>. Create the <code>wef</code> folder if it is missing.</p>
+      <p data-i18n-html="macManual">To install by hand instead, copy <code>manifest.xml</code> from the package into <code>~/Library/Containers/com.microsoft.Word/Data/Documents/wef</code>. Create the <code>wef</code> folder if it is missing.</p>
     </details>
 
     <details>
-      <summary>Word on the web</summary>
+      <summary data-i18n="webSummary">Word on the web</summary>
       <ol id="web">
-        <li>Download <a href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/manifest.xml" download>manifest.xml</a>. If your browser shows the text instead, save the page as <code>manifest.xml</code>.</li>
-        <li>Open a document in Word on the web and choose <b>Home &gt; Add-ins &gt; More Add-ins</b>.</li>
-        <li>Under <b>My Add-ins</b>, choose <b>Upload My Add-in</b> and pick the file.</li>
+        <li data-i18n-html="web1">Download <a href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/manifest.xml" download>manifest.xml</a>. If your browser shows the text instead, save the page as <code>manifest.xml</code>.</li>
+        <li data-i18n-html="web2">Open a document in Word on the web and choose <b>Home &gt; Add-ins &gt; More Add-ins</b>.</li>
+        <li data-i18n-html="web3">Under <b>My Add-ins</b>, choose <b>Upload My Add-in</b> and pick the file.</li>
       </ol>
-      <p>You may have to do this again in another browser. Some work and school accounts do not allow it.</p>
+      <p data-i18n="webNote">You may have to do this again in another browser. Some work and school accounts do not allow it.</p>
     </details>
 
     <details>
-      <summary>A whole organization</summary>
-      <p>A Microsoft 365 administrator can upload <a href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/manifest.xml" download>manifest.xml</a> in the <b>Microsoft 365 admin center</b>, under <b>Settings &gt; Integrated apps</b>. The buttons then appear in Word for everyone chosen there, without the once-per-session step.</p>
+      <summary data-i18n="orgSummary">A whole organization</summary>
+      <p data-i18n-html="orgBody">A Microsoft 365 administrator can upload <a href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/manifest.xml" download>manifest.xml</a> in the <b>Microsoft 365 admin center</b>, under <b>Settings &gt; Integrated apps</b>. The buttons then appear in Word for everyone chosen there, without the once-per-session step.</p>
     </details>
   </section>
 
   <section id="use">
-    <h2>How to use it</h2>
-    <p>Every tool works on the <b>selected text</b>, or on the <b>whole document</b> if nothing is selected. Use the buttons on the Home tab, or open the pane with <b>ArmWriter Pro</b> and pick a tab. The pane is available in English and Armenian.</p>
+    <h2 data-i18n="useTitle">How to use it</h2>
+    <p data-i18n-html="useIntro">Every tool works on the <b>selected text</b>, or on the <b>whole document</b> if nothing is selected. Use the buttons on the Home tab, or open the pane with <b>ArmWriter Pro</b> and pick a tab. The pane is available in English and Armenian.</p>
 
     <article class="tool" id="spell-checker">
-      <img src="images/spell-checker.png" width="280" height="475" loading="lazy" alt="The Spell Checker tab with a misspelled word, a suggestion and the Replace and Ignore buttons">
+      <img src="images/spell-checker.png" width="280" height="475" loading="lazy" alt="The Spell Checker tab with a misspelled word, a suggestion and the Replace and Ignore buttons" data-i18n-alt="altSpell">
       <div>
-        <h3>Spell Checker</h3>
+        <h3 data-i18n="featSpellName">Spell Checker</h3>
         <ol>
-          <li>Choose <b>Check Spelling</b>. The pane finds out whether the text uses the old or the new spelling. You can also set this yourself in <b>Settings</b>.</li>
-          <li>For each word, pick a suggestion or type the correction. Then choose <b>Replace</b>, or <b>Replace all</b> to correct it everywhere.</li>
-          <li>If the word is correct, choose <b>Ignore</b> or <b>Ignore all</b>. <b>Add to my dictionary</b> accepts it from now on, also with its usual endings.</li>
+          <li data-i18n-html="spell1">Choose <b>Check Spelling</b>. The pane finds out whether the text uses the old or the new spelling. You can also set this yourself in <b>Settings</b>.</li>
+          <li data-i18n-html="spell2">For each word, pick a suggestion or type the correction. Then choose <b>Replace</b>, or <b>Replace all</b> to correct it everywhere.</li>
+          <li data-i18n-html="spell3">If the word is correct, choose <b>Ignore</b> or <b>Ignore all</b>. <b>Add to my dictionary</b> accepts it from now on, also with its usual endings.</li>
         </ol>
-        <p><b>Show in the document</b> selects the word in your text.</p>
-        <p>To open <b>Settings</b>, click the gear at the top right of the pane. There you can choose the spelling of the text, skip words that are probably names, and turn underlines in the document on or off, if your Word can show them.</p>
-        <p>Does Word underline every Armenian word in red? It is checking them as English. Choose <b>Mark the text as Armenian</b> to stop that. This button needs a recent version of Microsoft 365. If Word then offers proofing tools for Armenian, you can choose <b>Don’t show again</b>.</p>
-        <p>The checker looks at single words. It does not check grammar, and it does not notice a typing error that happens to be another real word.</p>
+        <p data-i18n-html="spellShow"><b>Show in the document</b> selects the word in your text.</p>
+        <p data-i18n-html="spellSettings">To open <b>Settings</b>, click the gear at the top right of the pane. There you can choose the spelling of the text, skip words that are probably names, and turn underlines in the document on or off, if your Word can show them.</p>
+        <p data-i18n-html="spellRed">Does Word underline every Armenian word in red? It is checking them as English. Choose <b>Mark the text as Armenian</b> to stop that. This button needs a recent version of Microsoft 365. If Word then offers proofing tools for Armenian, you can choose <b>Don’t show again</b>.</p>
+        <p data-i18n="spellLimit">The checker looks at single words. It does not check grammar, and it does not notice a typing error that happens to be another real word.</p>
       </div>
     </article>
 
     <article class="tool" id="orthography">
-      <img src="images/orthography.png" width="280" height="475" loading="lazy" alt="The Orthography Switch tab asking about one word">
+      <img src="images/orthography.png" width="280" height="475" loading="lazy" alt="The Orthography Switch tab asking about one word" data-i18n-alt="altOrtho">
       <div>
-        <h3>Orthography Switch</h3>
+        <h3 data-i18n="featOrthoName">Orthography Switch</h3>
         <ol>
-          <li>Open the <b>Orthography</b> menu and choose <b>Convert to New</b> or <b>Convert to Old</b>.</li>
-          <li>Words with one clear spelling are changed at once. The pane asks about words that have several possible spellings or are not in its dictionary.</li>
-          <li>Pick or type the spelling and choose <b>Replace</b>. <b>Always use this</b> also saves it in your word list. <b>Skip this word everywhere</b> leaves the word alone from now on.</li>
+          <li data-i18n-html="ortho1">Open the <b>Orthography</b> menu and choose <b>Convert to New</b> or <b>Convert to Old</b>.</li>
+          <li data-i18n="ortho2">Words with one clear spelling are changed at once. The pane asks about words that have several possible spellings or are not in its dictionary.</li>
+          <li data-i18n-html="ortho3">Pick or type the spelling and choose <b>Replace</b>. <b>Always use this</b> also saves it in your word list. <b>Skip this word everywhere</b> leaves the word alone from now on.</li>
         </ol>
-        <p>Your formatting, comments, tables and footnotes are kept. Proofread the result before you publish it.</p>
+        <p data-i18n="orthoKeep">Your formatting, comments, tables and footnotes are kept. Proofread the result before you publish it.</p>
       </div>
     </article>
 
     <article class="tool" id="hyphenation">
-      <img src="images/hyphenation.png" width="280" height="459" loading="lazy" alt="The Hyphenation tab with the Hyphenate and Remove hyphens buttons">
+      <img src="images/hyphenation.png" width="280" height="459" loading="lazy" alt="The Hyphenation tab with the Hyphenate and Remove hyphens buttons" data-i18n-alt="altHyphen">
       <div>
-        <h3>Hyphenation</h3>
+        <h3 data-i18n="featHyphenName">Hyphenation</h3>
         <ol>
-          <li>Choose <b>Hyphenation &gt; Hyphenate</b>. Word can then break Armenian words at the end of a line.</li>
-          <li>To undo this later, choose <b>Hyphenation &gt; Remove Hyphens</b>.</li>
+          <li data-i18n-html="hyphen1">Choose <b>Hyphenation &gt; Hyphenate</b>. Word can then break Armenian words at the end of a line.</li>
+          <li data-i18n-html="hyphen2">To undo this later, choose <b>Hyphenation &gt; Remove Hyphens</b>.</li>
         </ol>
-        <p>The hyphens are hidden and only appear where a line breaks. If you see marks inside words, Word is showing hidden characters: press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> to hide them.</p>
+        <p data-i18n-html="hyphenNote">The hyphens are hidden and only appear where a line breaks. If you see marks inside words, Word is showing hidden characters: press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> to hide them.</p>
       </div>
     </article>
 
     <article class="tool" id="dictionary">
-      <img src="images/dictionary.png" width="280" height="474" loading="lazy" alt="The Dictionary tab showing HySpell synonyms of the word գեղեցիկ, with Speak and buttons to put a synonym in the document">
+      <img src="images/dictionary.png" width="280" height="474" loading="lazy" alt="The Dictionary tab showing HySpell synonyms of the word գեղեցիկ, with Speak and buttons to put a synonym in the document" data-i18n-alt="altDict">
       <div>
-        <h3>Dictionary</h3>
+        <h3 data-i18n="featDictName">Dictionary</h3>
         <ol>
-          <li>Choose the dictionary, then put the cursor in a word and choose <b>Look Up</b>, or type a word. Both spellings work. Aghayan on Nayiri.com is the default.</li>
-          <li>For HySpell, click a synonym to look it up, or <b>⇄</b> to put it in your document.</li>
+          <li data-i18n-html="dict1">Choose the dictionary, then put the cursor in a word and choose <b>Look Up</b>, or type a word. Both spellings work. Aghayan on Nayiri.com is the default.</li>
+          <li data-i18n-html="dict2">For HySpell, click a synonym to look it up, or <b>⇄</b> to put it in your document.</li>
         </ol>
-        <p>A Nayiri.com dictionary opens that book’s own search page, the same search as on Nayiri.com, and sends only that one word. HySpell results are shown in the new orthography. To see the original HySpell text, turn off <b>Show dictionary results in New Orthography</b> in Settings. Synonyms are inserted in their basic form, so add the ending yourself if the word had one. HySpell has about 19,000 words. <b>Speak</b> reads the looked-up word aloud on Windows.</p>
+        <p data-i18n-html="dictNote">A Nayiri.com dictionary opens that book’s own search page, the same search as on Nayiri.com, and sends only that one word. HySpell results are shown in the new orthography. To see the original HySpell text, turn off <b>Show dictionary results in New Orthography</b> in Settings. Synonyms are inserted in their basic form, so add the ending yourself if the word had one. HySpell has about 19,000 words. <b>Speak</b> reads the looked-up word aloud on Windows.</p>
       </div>
     </article>
 
     <article class="tool" id="read-aloud">
-      <img src="images/read-aloud.png" width="280" height="475" loading="lazy" alt="The Read Aloud tab with Speed, Voice, Read, Pause and Stop">
+      <img src="images/read-aloud.png" width="280" height="475" loading="lazy" alt="The Read Aloud tab with Speed, Voice, Read, Pause and Stop" data-i18n-alt="altRead">
       <div>
-        <h3>Read Aloud</h3>
+        <h3 data-i18n="featReadName">Read Aloud</h3>
         <ol>
-          <li>Open the <b>Read Aloud</b> tab. Choose <b>Read</b> to speak the selected text, or the whole document if nothing is selected.</li>
-          <li>Choose <b>Pause</b> to interrupt the reading, or <b>Stop</b> to end it.</li>
-          <li>Set the <b>Speed</b> and the <b>Voice</b>. It is one voice in four pitches. Speak in the Dictionary uses the same settings.</li>
+          <li data-i18n-html="read1">Open the <b>Read Aloud</b> tab. Choose <b>Read</b> to speak the selected text, or the whole document if nothing is selected.</li>
+          <li data-i18n-html="read2">Choose <b>Pause</b> to interrupt the reading, or <b>Stop</b> to end it.</li>
+          <li data-i18n-html="read3">Set the <b>Speed</b> and the <b>Voice</b>. It is one voice in four pitches. Speak in the Dictionary uses the same settings.</li>
         </ol>
-        <p><strong>Coming with version 2.1.0:</strong> the voice is not in the 2.0.1 download yet.</p>
-        <p>This needs the Windows installer, which downloads a local Armenian voice. Word 2016 and later can use it, including LTS and volume-license builds. The text stays on the computer. Classical spelling is read in the new spelling, without changing the document. Mac and Word on the web do not include this voice yet.</p>
-        <p>Reading uses the clipboard, so it replaces what you copied before. If the pane says that the text is ready, press <b>Read</b> again. This can happen with a long document.</p>
+        <p data-i18n-html="comingVoice"><strong>Coming with version 2.1.0:</strong> the voice is not in the 2.0.1 download yet.</p>
+        <p data-i18n="readNote">This needs the Windows installer, which downloads a local Armenian voice. Word 2016 and later can use it, including LTS and volume-license builds. The text stays on the computer. Classical spelling is read in the new spelling, without changing the document. Mac and Word on the web do not include this voice yet.</p>
+        <p data-i18n-html="readClip">Reading uses the clipboard, so it replaces what you copied before. If the pane says that the text is ready, press <b>Read</b> again. This can happen with a long document.</p>
       </div>
     </article>
 
     <article class="tool" id="dictate">
-      <img src="images/dictate.png" width="280" height="465" loading="lazy" alt="The Dictate tab with the Start and Stop buttons">
+      <img src="images/dictate.png" width="280" height="465" loading="lazy" alt="The Dictate tab with the Start and Stop buttons" data-i18n-alt="altDictate">
       <div>
-        <h3>Dictate</h3>
+        <h3 data-i18n="featDictateName">Dictate</h3>
         <ol>
-          <li>Put the cursor where the text should appear, and choose <b>Dictate</b> on the Home tab. If the pane asks for it, choose <b>Start</b>.</li>
-          <li>Speak Armenian when Windows shows the microphone in the taskbar. Each phrase appears after a pause of about a second, with punctuation.</li>
-          <li>Choose <b>Stop</b> in the pane. One Undo in Word removes one phrase.</li>
+          <li data-i18n-html="dictate1">Put the cursor where the text should appear, and choose <b>Dictate</b> on the Home tab. If the pane asks for it, choose <b>Start</b>.</li>
+          <li data-i18n="dictate2">Speak Armenian when Windows shows the microphone in the taskbar. Each phrase appears after a pause of about a second, with punctuation.</li>
+          <li data-i18n-html="dictate3">Choose <b>Stop</b> in the pane. One Undo in Word removes one phrase.</li>
         </ol>
-        <p><strong>Coming with version 2.1.0:</strong> dictation is not in the 2.0.1 download yet.</p>
-        <p>This needs the Windows installer with <b>Armenian dictation</b> ticked. If you did not tick it, run Setup again. Your speech is recognized on your computer and never saved. The microphone also turns off when you close Word, or after two minutes of silence.</p>
-        <p>In a test with 200 recordings of sentences read aloud, about 10% of the words were wrong, so read the text through. The first start can take up to a minute, because antivirus programs check the program. Starting and stopping use the clipboard, so they replace what you copied before.</p>
+        <p data-i18n-html="comingDictate"><strong>Coming with version 2.1.0:</strong> dictation is not in the 2.0.1 download yet.</p>
+        <p data-i18n-html="dictateNote">This needs the Windows installer with <b>Armenian dictation</b> ticked. If you did not tick it, run Setup again. Your speech is recognized on your computer and never saved. The microphone also turns off when you close Word, or after two minutes of silence.</p>
+        <p data-i18n="dictateAccuracy">In a test with 200 recordings of sentences read aloud, about 10% of the words were wrong, so read the text through. The first start can take up to a minute, because antivirus programs check the program. Starting and stopping use the clipboard, so they replace what you copied before.</p>
       </div>
     </article>
 
-    <p class="tip"><b>Changed your mind?</b> Use Undo in Word (<kbd>Ctrl</kbd>+<kbd>Z</kbd>). With Track Changes on, spelling changes are tracked like your own.</p>
+    <p class="tip" data-i18n-html="undoTip"><b>Changed your mind?</b> Use Undo in Word (<kbd>Ctrl</kbd>+<kbd>Z</kbd>). With Track Changes on, spelling changes are tracked like your own.</p>
   </section>
 
   <section id="word-versions">
-    <h2>Supported versions of Word</h2>
+    <h2 data-i18n="wordTitle">Supported versions of Word</h2>
     <div class="scroll">
     <table>
-      <thead><tr><th>Word</th><th>Status</th><th>Good to know</th></tr></thead>
+      <thead><tr><th>Word</th><th data-i18n="colStatus">Status</th><th data-i18n="colKnow">Good to know</th></tr></thead>
       <tbody>
-        <tr><td>Microsoft 365 on Windows</td><td><span class="yes">Tested</span></td><td>Everything on this page was tested here, except underlines in the document, which this version did not show.</td></tr>
-        <tr><td>Word 2024 and 2021 on Windows</td><td>Expected to work, not tested</td><td>No <b>Mark the text as Armenian</b> button.</td></tr>
-        <tr><td>Word 2019 and 2016 on Windows</td><td>Expected to work, not tested</td><td>Slower in long documents. Footnotes may be left unchanged. In Word 2016, select the whole word before <b>Look Up</b>, and open the pane from <b>Insert &gt; My Add-ins</b> if there are no buttons.</td></tr>
-        <tr><td>Word on Mac, 2016 or later</td><td>Expected to work, not tested</td><td>Uses the Mac package.</td></tr>
-        <tr><td>Word on the web</td><td>Expected to work, not tested</td><td>Uses <code>manifest.xml</code>.</td></tr>
-        <tr><td>Word 2013 and earlier</td><td><span class="no">Not supported</span></td><td>These versions lack the functions ArmWriter Pro needs.</td></tr>
-        <tr><td>Word on phones and tablets</td><td><span class="no">Not supported</span></td><td></td></tr>
+        <tr><td data-i18n="row365">Microsoft 365 on Windows</td><td><span class="yes" data-i18n="tested">Tested</span></td><td data-i18n="know365">Everything on this page was tested here, except underlines in the document, which this version did not show.</td></tr>
+        <tr><td data-i18n="row2024">Word 2024 and 2021 on Windows</td><td data-i18n="expected">Expected to work, not tested</td><td data-i18n-html="know2024">No <b>Mark the text as Armenian</b> button.</td></tr>
+        <tr><td data-i18n="row2019">Word 2019 and 2016 on Windows</td><td data-i18n="expected">Expected to work, not tested</td><td data-i18n-html="know2019">Slower in long documents. Footnotes may be left unchanged. In Word 2016, select the whole word before <b>Look Up</b>, and open the pane from <b>Insert &gt; My Add-ins</b> if there are no buttons.</td></tr>
+        <tr><td data-i18n="rowMac">Word on Mac, 2016 or later</td><td data-i18n="expected">Expected to work, not tested</td><td data-i18n="knowMac">Uses the Mac package.</td></tr>
+        <tr><td>Word on the web</td><td data-i18n="expected">Expected to work, not tested</td><td data-i18n-html="knowWeb">Uses <code>manifest.xml</code>.</td></tr>
+        <tr><td data-i18n="row2013">Word 2013 and earlier</td><td><span class="no" data-i18n="unsupported">Not supported</span></td><td data-i18n="know2013">These versions lack the functions ArmWriter Pro needs.</td></tr>
+        <tr><td data-i18n="rowPhone">Word on phones and tablets</td><td><span class="no" data-i18n="unsupported">Not supported</span></td><td></td></tr>
       </tbody>
     </table>
     </div>
-    <p>To see your version, open Word and choose <b>File &gt; Account</b>. On a Mac, choose <b>Word &gt; About Microsoft Word</b>.</p>
+    <p data-i18n-html="seeVersion">To see your version, open Word and choose <b>File &gt; Account</b>. On a Mac, choose <b>Word &gt; About Microsoft Word</b>.</p>
   </section>
 
   <section id="versions">
-    <h2>Versions</h2>
-    <p>The current download is <b>2.0.1</b>. The files are on the <a href="https://github.com/argishtib/ArmWriter-Pro/releases">GitHub releases</a> page.</p>
+    <h2 data-i18n="navVersions">Versions</h2>
+    <p data-i18n-html="currentDownload">The current download is <b>2.0.1</b>. The files are on the <a href="https://github.com/argishtib/ArmWriter-Pro/releases">GitHub releases</a> page.</p>
 
-    <h3>Coming next: 2.1.0</h3>
-    <p>The voice, dictation and the new buttons arrive with the next installer. They are not in the 2.0.1 download yet.</p>
+    <h3 data-i18n="comingTitle">Coming next: 2.1.0</h3>
+    <p data-i18n="comingBody">The voice, dictation and the new buttons arrive with the next installer. They are not in the 2.0.1 download yet.</p>
     <ul>
-      <li>Dictate: speak Armenian, and the text appears at the cursor in Word. It is an optional choice in the Windows installer.</li>
-      <li>Convert to New and Convert to Old are now in the Orthography menu on the Home tab.</li>
-      <li>The Dictionary tab can also search the dictionaries on Nayiri.com.</li>
-      <li>The Windows installer can download optional Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. You choose the families, and Setup downloads only those.</li>
-      <li>Read Aloud can speak the selected Armenian text, or the whole document, on Windows. The Windows installer downloads a local voice. The text stays on the computer.</li>
+      <li data-i18n="v21Dictate">Dictate: speak Armenian, and the text appears at the cursor in Word. It is an optional choice in the Windows installer.</li>
+      <li data-i18n="v21Ortho">Convert to New and Convert to Old are now in the Orthography menu on the Home tab.</li>
+      <li data-i18n="v21Nayiri">The Dictionary tab can also search the dictionaries on Nayiri.com.</li>
+      <li data-i18n="v21Fonts">The Windows installer can download optional Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. You choose the families, and Setup downloads only those.</li>
+      <li data-i18n="v21Read">Read Aloud can speak the selected Armenian text, or the whole document, on Windows. The Windows installer downloads a local voice. The text stays on the computer.</li>
     </ul>
 
     <h3>2.0.1</h3>
     <ul>
-      <li>The pane now says so when Word does not allow changes, for example in a document that is open for viewing only.</li>
-      <li>One correction next to locked text no longer fails without a message.</li>
-      <li>The start page has an example that works.</li>
+      <li data-i18n="v201a">The pane now says so when Word does not allow changes, for example in a document that is open for viewing only.</li>
+      <li data-i18n="v201b">One correction next to locked text no longer fails without a message.</li>
+      <li data-i18n="v201c">The start page has an example that works.</li>
     </ul>
 
     <h3>2.0.0</h3>
     <ul>
-      <li>The add-in is now called ArmWriter Pro.</li>
-      <li>Spell checker for the old and the new spelling, with suggestions and your own dictionary.</li>
-      <li>Dictionary and thesaurus with about 19,000 words.</li>
-      <li>Four tabs: Orthography Switch, Spell Checker, Hyphenation and Dictionary.</li>
-      <li>Windows installer and Mac package.</li>
+      <li data-i18n="v200a">The add-in is now called ArmWriter Pro.</li>
+      <li data-i18n="v200b">Spell checker for the old and the new spelling, with suggestions and your own dictionary.</li>
+      <li data-i18n="v200c">Dictionary and thesaurus with about 19,000 words.</li>
+      <li data-i18n="v200d">Four tabs: Orthography Switch, Spell Checker, Hyphenation and Dictionary.</li>
+      <li data-i18n="v200e">Windows installer and Mac package.</li>
     </ul>
   </section>
 
   <section id="update">
-    <h2>Update and uninstall</h2>
-    <p><b>Updates</b> to the tools and dictionaries arrive by themselves, because Word loads them from this website. If a new version changes the buttons in Word, download and run the installer again. Your word lists are kept. See <a href="#versions">what is new</a>.</p>
-    <p><b>Uninstall on Windows:</b> close Word, open <b>Settings &gt; Apps &gt; Installed apps</b>, find ArmWriter Pro and choose <b>Uninstall</b>. Armenian fonts installed with it stay on the computer, because documents may already use them.</p>
-    <p><b>Uninstall on a Mac:</b> run <b>Uninstall ArmWriter Pro.command</b> from the package.</p>
-    <p>Your documents are not affected.</p>
+    <h2 data-i18n="navUpdate">Update and uninstall</h2>
+    <p data-i18n-html="updateBody"><b>Updates</b> to the tools and dictionaries arrive by themselves, because Word loads them from this website. If a new version changes the buttons in Word, download and run the installer again. Your word lists are kept. See <a href="#versions">what is new</a>.</p>
+    <p data-i18n-html="uninstallWin"><b>Uninstall on Windows:</b> close Word, open <b>Settings &gt; Apps &gt; Installed apps</b>, find ArmWriter Pro and choose <b>Uninstall</b>. Armenian fonts installed with it stay on the computer, because documents may already use them.</p>
+    <p data-i18n-html="uninstallMac"><b>Uninstall on a Mac:</b> run <b>Uninstall ArmWriter Pro.command</b> from the package.</p>
+    <p data-i18n="docsSafe">Your documents are not affected.</p>
   </section>
 
   <section id="problems">
-    <h2>Common problems</h2>
+    <h2 data-i18n="problemsTitle">Common problems</h2>
     <details>
-      <summary>Windows says “Windows protected your PC”</summary>
-      <p id="smartscreen">The installer is not signed with a paid certificate, so Windows does not know its publisher. Download it only from this page or from its <a href="https://github.com/argishtib/ArmWriter-Pro/releases">GitHub releases</a>, then choose <b>More info</b> and <b>Run anyway</b>. On a computer managed by your work or school this may be blocked. Ask your administrator to install it with <code>manifest.xml</code> instead.</p>
+      <summary data-i18n="probSmart">Windows says “Windows protected your PC”</summary>
+      <p id="smartscreen" data-i18n-html="probSmartBody">The installer is not signed with a paid certificate, so Windows does not know its publisher. Download it only from this page or from its <a href="https://github.com/argishtib/ArmWriter-Pro/releases">GitHub releases</a>, then choose <b>More info</b> and <b>Run anyway</b>. On a computer managed by your work or school this may be blocked. Ask your administrator to install it with <code>manifest.xml</code> instead.</p>
     </details>
     <details>
-      <summary>My antivirus blocks or removes the installer</summary>
-      <p id="antivirus">Norton has blocked the installer, and other antivirus programs may do the same. Windows may then say “Windows cannot access the specified device, path, or file”. The installer is new and not signed with a paid certificate, which can cause a false alarm. Do not turn off your antivirus. Check the file first:</p>
+      <summary data-i18n="probAv">My antivirus blocks or removes the installer</summary>
+      <p id="antivirus" data-i18n="probAvBody">Norton has blocked the installer, and other antivirus programs may do the same. Windows may then say “Windows cannot access the specified device, path, or file”. The installer is new and not signed with a paid certificate, which can cause a false alarm. Do not turn off your antivirus. Check the file first:</p>
       <ol>
-        <li>If the file is still in your Downloads folder, open <b>PowerShell</b> from the Start menu and run <code>Get-FileHash "$HOME\Downloads\ArmWriterPro-Setup.exe"</code></li>
-        <li>Compare the result with the <b>sha256</b> value next to ArmWriterPro-Setup.exe on the <a href="https://github.com/argishtib/ArmWriter-Pro/releases/latest">release page</a>. Capital and small letters do not matter.</li>
-        <li>If the values differ, delete the file. If they match, you have the file we published, and you can report a false alarm to the maker of your antivirus.</li>
+        <li data-i18n-html="probAv1">If the file is still in your Downloads folder, open <b>PowerShell</b> from the Start menu and run <code>Get-FileHash "$HOME\Downloads\ArmWriterPro-Setup.exe"</code></li>
+        <li data-i18n-html="probAv2">Compare the result with the <b>sha256</b> value next to ArmWriterPro-Setup.exe on the <a href="https://github.com/argishtib/ArmWriter-Pro/releases/latest">release page</a>. Capital and small letters do not matter.</li>
+        <li data-i18n="probAv3">If the values differ, delete the file. If they match, you have the file we published, and you can report a false alarm to the maker of your antivirus.</li>
       </ol>
-      <p>If the file was already removed, or you are not sure, leave it blocked. You can use ArmWriter Pro in <a href="#web">Word on the web</a>, which needs no installer.</p>
+      <p data-i18n-html="probAv4">If the file was already removed, or you are not sure, leave it blocked. You can use ArmWriter Pro in <a href="#web">Word on the web</a>, which needs no installer.</p>
     </details>
     <details>
-      <summary>The buttons are not on the Home tab</summary>
-      <p>Start ArmWriter Pro once after each start of Word: use its shortcut, or choose <b>Home &gt; Add-ins</b> and click <b>ArmWriter Pro</b>, listed under <b>Developer Add-ins</b>. If it is not listed, close all Word windows and use the shortcut.</p>
-      <p>This extra step exists because the installer uses a Word setting that Microsoft intends for testing add-ins. It disappears if ArmWriter Pro is installed by an administrator or, one day, from Microsoft Marketplace.</p>
+      <summary data-i18n="probButtons">The buttons are not on the Home tab</summary>
+      <p data-i18n-html="probButtons1">Start ArmWriter Pro once after each start of Word: use its shortcut, or choose <b>Home &gt; Add-ins</b> and click <b>ArmWriter Pro</b>, listed under <b>Developer Add-ins</b>. If it is not listed, close all Word windows and use the shortcut.</p>
+      <p data-i18n-html="probButtons2">This extra step exists because the installer uses a Word setting that Microsoft intends for testing add-ins. It disappears if ArmWriter Pro is installed by an administrator or, one day, from Microsoft Marketplace.</p>
     </details>
     <details>
-      <summary>The pane stays empty or shows an error</summary>
-      <p>Check your internet connection, and that <a href="app/taskpane.html">this address</a> is not blocked on your network. Then close the pane and open it again.</p>
+      <summary data-i18n="probEmpty">The pane stays empty or shows an error</summary>
+      <p data-i18n-html="probEmptyBody">Check your internet connection, and that <a href="app/taskpane.html">this address</a> is not blocked on your network. Then close the pane and open it again.</p>
     </details>
     <details>
-      <summary>Nothing changes when I choose Replace or Convert</summary>
-      <p>The document may be open for viewing only. If the button at the top right of Word says <b>Viewing</b>, click it and choose <b>Editing</b>. If the document is protected, choose <b>Review &gt; Restrict Editing</b> to see what is allowed.</p>
+      <summary data-i18n="probNoChange">Nothing changes when I choose Replace or Convert</summary>
+      <p data-i18n-html="probNoChangeBody">The document may be open for viewing only. If the button at the top right of Word says <b>Viewing</b>, click it and choose <b>Editing</b>. If the document is protected, choose <b>Review &gt; Restrict Editing</b> to see what is allowed.</p>
     </details>
     <details>
-      <summary>A correct word is reported as misspelled</summary>
-      <p>Choose <b>Add to my dictionary</b>. Names and new words are often missing. If a common word is missing, please <a href="https://github.com/argishtib/ArmWriter-Pro/issues">report it</a>, so that everyone gets it.</p>
+      <summary data-i18n="probMisspell">A correct word is reported as misspelled</summary>
+      <p data-i18n-html="probMisspellBody">Choose <b>Add to my dictionary</b>. Names and new words are often missing. If a common word is missing, please <a href="https://github.com/argishtib/ArmWriter-Pro/issues">report it</a>, so that everyone gets it.</p>
     </details>
     <details>
-      <summary>The words are not underlined in my document</summary>
-      <p>Only some versions of Microsoft 365 let add-ins underline words, and we have not been able to test this. The list in the pane works in all versions.</p>
+      <summary data-i18n="probUnderline">The words are not underlined in my document</summary>
+      <p data-i18n="probUnderlineBody">Only some versions of Microsoft 365 let add-ins underline words, and we have not been able to test this. The list in the pane works in all versions.</p>
     </details>
     <details>
-      <summary>My word lists are missing on another computer</summary>
-      <p>They are stored on the computer where you made them. For the list of spelling pairs, use <b>Import or export</b> in the Orthography Switch tab.</p>
+      <summary data-i18n="probLists">My word lists are missing on another computer</summary>
+      <p data-i18n-html="probListsBody">They are stored on the computer where you made them. For the list of spelling pairs, use <b>Import or export</b> in the Orthography Switch tab.</p>
     </details>
-    <p>Something else? <a href="https://github.com/argishtib/ArmWriter-Pro/issues">Report a problem on GitHub</a>, with your version of Word and what you did.</p>
+    <p data-i18n-html="probMore">Something else? <a href="https://github.com/argishtib/ArmWriter-Pro/issues">Report a problem on GitHub</a>, with your version of Word and what you did.</p>
   </section>
 
   <section id="privacy">
-    <h2>Privacy</h2>
+    <h2 data-i18n="navPrivacy">Privacy</h2>
     <ul>
-      <li>Your text stays on your computer. It is not sent to us or to anyone else, and there is no account and no tracking.</li>
-      <li>If you use Read Aloud, the Windows installer downloads a local Armenian voice. The text to be spoken stays on your computer.</li>
-      <li>If you dictate, your speech is recognized on your computer. The sound is never saved or sent anywhere. The microphone is on only between Start and Stop, and turns off by itself after two minutes of silence.</li>
-      <li>The program and its dictionaries are loaded from GitHub, and Microsoft’s add-in library from Microsoft. Like any website, they see your internet address. When you look up a word, GitHub sees which part of the alphabet was read, but not the word.</li>
-      <li>If you choose Armenian fonts in the Windows installer, those font files are downloaded from this website. GitHub then sees that the files were read, and your internet address.</li>
-      <li>The Windows installer also downloads the Armenian voice files from this website, and the dictation files from GitHub if you choose dictation. GitHub then sees that those files were read, and your internet address.</li>
-      <li>If you search a Nayiri.com dictionary, or click a Nayiri.com link, that one word is sent to Nayiri.com.</li>
-      <li>Your word lists and settings are stored on your computer only.</li>
+      <li data-i18n="priv1">Your text stays on your computer. It is not sent to us or to anyone else, and there is no account and no tracking.</li>
+      <li data-i18n="priv2">If you use Read Aloud, the Windows installer downloads a local Armenian voice. The text to be spoken stays on your computer.</li>
+      <li data-i18n="priv3">If you dictate, your speech is recognized on your computer. The sound is never saved or sent anywhere. The microphone is on only between Start and Stop, and turns off by itself after two minutes of silence.</li>
+      <li data-i18n="priv4">The program and its dictionaries are loaded from GitHub, and Microsoft’s add-in library from Microsoft. Like any website, they see your internet address. When you look up a word, GitHub sees which part of the alphabet was read, but not the word.</li>
+      <li data-i18n="priv5">If you choose Armenian fonts in the Windows installer, those font files are downloaded from this website. GitHub then sees that the files were read, and your internet address.</li>
+      <li data-i18n="priv6">The Windows installer also downloads the Armenian voice files from this website, and the dictation files from GitHub if you choose dictation. GitHub then sees that those files were read, and your internet address.</li>
+      <li data-i18n="priv7">If you search a Nayiri.com dictionary, or click a Nayiri.com link, that one word is sent to Nayiri.com.</li>
+      <li data-i18n="priv8">Your word lists and settings are stored on your computer only.</li>
     </ul>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>ArmWriter Pro is free software under the <a href="app/LICENSE.txt">MIT License</a>. The spelling and dictionary data is based on <a href="https://github.com/hyspell/HySpell_3.0.1">HySpell</a>. <a href="https://github.com/argishtib/ArmWriter-Pro/blob/main/THIRD_PARTY_NOTICES.md">Credits and licenses</a> · <a href="https://github.com/argishtib/ArmWriter-Pro">Source code</a></p>
-    <p>Microsoft and Word are trademarks of Microsoft. ArmWriter Pro is not made or endorsed by Microsoft.</p>
+    <p data-i18n-html="footer1">ArmWriter Pro is free software under the <a href="app/LICENSE.txt">MIT License</a>. The spelling and dictionary data is based on <a href="https://github.com/hyspell/HySpell_3.0.1">HySpell</a>. <a href="https://github.com/argishtib/ArmWriter-Pro/blob/main/THIRD_PARTY_NOTICES.md">Credits and licenses</a> · <a href="https://github.com/argishtib/ArmWriter-Pro">Source code</a></p>
+    <p data-i18n="footer2">Microsoft and Word are trademarks of Microsoft. ArmWriter Pro is not made or endorsed by Microsoft.</p>
   </div>
 </footer>
+<script src="guide.js"></script>
 </body>
 </html>
