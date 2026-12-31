@@ -1,0 +1,41 @@
+# Builds the downloads and publishes them when a version tag such as v2.0.0 is pushed.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check that the tag matches package.json
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "The tag is $env:GITHUB_REF_NAME, but package.json has version $version." }
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run downloads
+      - name: Build the Windows installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" installer\ArmWriterPro.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Publish the downloads
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME --title "ArmWriter Pro $env:VERSION" --notes-file docs/release-notes.md installer/output/ArmWriterPro-Setup.exe installer/output/ArmWriterPro-Mac.zip installer/output/manifest.xml
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

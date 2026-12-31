@@ -1,0 +1,229 @@
+/* No CSS variables: Word 2016 and 2019 show the pane in Internet Explorer 11. */
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Noto Sans Armenian", sans-serif;
+  background: #f6f1e8;
+  color: #2b2118;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #7a1f2b;
+  color: #fff;
+}
+
+.hero h1 {
+  flex: 1 1 auto;
+  margin: 0 8px 0 0;
+  font-size: 18px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.hero select { padding: 4px; margin-right: 8px; }
+
+#settings {
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+}
+
+#settings svg { display: block; width: 22px; height: 22px; }
+
+#settings:hover, #settings[aria-expanded="true"] { background: #5e1721; }
+
+#settings:focus { outline-color: #fff; }
+
+.card {
+  padding: 16px;
+  background: #fffdf8;
+  border-bottom: 1px solid #e2d5c3;
+}
+
+.status-card {
+  padding: 10px 16px;
+  background: #f3e7d4;
+}
+
+#status {
+  margin: 0;
+  font-size: 13px;
+  white-space: pre-line;
+}
+
+#progress { flex: 1 1 auto; width: 100%; }
+
+.review { border-left: 4px solid #7a1f2b; }
+
+h2 { margin: 0 0 8px; font-size: 17px; }
+h3 { margin: 16px 0 4px; font-size: 14px; }
+
+.hint {
+  margin: 0;
+  color: #6d5d4e;
+  font-size: 13px;
+  font-weight: normal;
+}
+
+.context {
+  margin: 0 0 8px;
+  line-height: 1.5;
+  word-wrap: break-word;
+}
+
+.context mark {
+  background: #f7d98b;
+  font-weight: 600;
+  padding: 0 2px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  margin: 8px -4px 0;
+}
+
+.row > * { margin: 4px; }
+.row.wrap { flex-wrap: wrap; }
+
+button, select, input, textarea { font: inherit; }
+
+button {
+  border: 1px solid #cdbda6;
+  background: #fff;
+  color: #2b2118;
+  border-radius: 6px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+button.primary {
+  background: #7a1f2b;
+  border-color: #7a1f2b;
+  color: #fff;
+}
+
+button:disabled { opacity: 0.5; cursor: default; }
+
+button:focus, input:focus, select:focus, textarea:focus {
+  outline: 2px solid #2f6fb3;
+  outline-offset: 1px;
+}
+
+.field {
+  display: block;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.field input, .field select, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  border: 1px solid #cdbda6;
+  border-radius: 6px;
+  padding: 8px;
+  background: #fff;
+}
+
+.alts button {
+  margin: 8px 6px 0 0;
+  background: #f3e7d4;
+}
+
+.check { display: block; margin-top: 10px; font-size: 13px; }
+.check input { margin: 0 4px 0 0; vertical-align: middle; }
+
+.alts small { color: #6d5d4e; }
+
+.custom-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.custom-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-top: 1px solid #e2d5c3;
+  font-size: 13px;
+}
+
+.custom-list button { padding: 4px 8px; }
+
+/* Tabs and dictionary */
+
+.tabs { display: flex; flex-wrap: wrap; background: #f3e7d4; padding: 0 12px; border-bottom: 1px solid #e2d5c3; }
+
+.tabs button {
+  /* Internet Explorer adds the padding to a flex-basis of 50%, but not to the width. */
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 50%;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+}
+
+.tabs button[aria-selected="true"] { border-bottom-color: #7a1f2b; font-weight: 600; }
+
+.search { margin-top: 0; }
+
+.search input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cdbda6;
+  border-radius: 6px;
+  padding: 8px;
+  background: #fff;
+}
+
+.search button { flex: 0 0 auto; }
+
+.entry h2 { margin: 0; font-size: 20px; word-wrap: break-word; }
+.entry h2 small { color: #6d5d4e; font-size: 14px; font-weight: normal; }
+.entry .fold { margin-top: 4px; }
+.entry h3 { margin: 12px 0 2px; font-size: 13px; color: #6d5d4e; }
+.entry .pos { margin: 12px 0 0; font-style: italic; color: #7a1f2b; }
+
+.entry ol { margin: 4px 0 0; padding-left: 24px; line-height: 1.45; }
+.entry ol.single { list-style: none; padding-left: 0; }
+
+.part { border-top: 1px solid #e2d5c3; margin-top: 12px; }
+.source { margin: 12px 0 0; font-size: 12px; color: #6d5d4e; }
+
+a, button.link { color: #245a94; text-decoration: underline; }
+
+button.link { border: 0; background: transparent; padding: 0; }
+
+.words { margin: 4px 0 0; }
+
+.chip { display: inline-block; margin: 4px 6px 0 0; white-space: nowrap; }
+.chip button { padding: 4px 8px; background: #f3e7d4; }
+.chip button + button { margin-left: -1px; background: #fff; }
+.chip .long { white-space: normal; text-align: left; }
+.chip small { color: #6d5d4e; white-space: normal; }
+
+.target { background: #f3e7d4; }
+.links a { display: block; margin-top: 8px; }

@@ -1,0 +1,49 @@
+{
+  "name": "armwriter-pro",
+  "version": "2.0.0",
+  "description": "ArmWriter Pro: Armenian orthography switch, spell checker, hyphenation and dictionary for Microsoft Word",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "npm run typecheck && webpack --mode production",
+    "build:dev": "webpack --mode development",
+    "dev-server": "webpack serve --mode development",
+    "start": "office-addin-debugging start manifest.xml",
+    "stop": "office-addin-debugging stop manifest.xml",
+    "watch": "webpack --mode development --watch",
+    "typecheck": "tsc --noEmit",
+    "dictionary": "node scripts/build-dictionary.mjs",
+    "lexicon": "node scripts/build-lexicon.mjs",
+    "spelling": "node scripts/build-spelling.mjs",
+    "downloads": "node scripts/build-downloads.mjs",
+    "site": "node scripts/build-site.mjs",
+    "test": "vitest run --config vitest.config.mts",
+    "certs": "office-addin-dev-certs install"
+  },
+  "dependencies": {
+    "vankatum": "^0.3.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.9",
+    "@babel/preset-env": "^8.1.5",
+    "@babel/preset-typescript": "^8.1.8",
+    "@types/jsdom": "^30.0.0",
+    "@types/office-js": "^1.0.618",
+    "babel-loader": "^10.1.1",
+    "copy-webpack-plugin": "^14.0.0",
+    "core-js": "^3.52.0",
+    "css-loader": "^7.1.5",
+    "html-webpack-plugin": "^5.6.8",
+    "jsdom": "^31.3.0",
+    "office-addin-debugging": "^7.0.1",
+    "office-addin-dev-certs": "^3.0.1",
+    "style-loader": "^4.0.0",
+    "typescript": "^7.1.2",
+    "unbzip2-stream": "^1.4.3",
+    "vitest": "^5.1.2",
+    "webpack": "^5.114.5",
+    "webpack-cli": "^8.0.0",
+    "webpack-dev-server": "^6.4.1",
+    "whatwg-fetch": "^3.6.20"
+  }
+}

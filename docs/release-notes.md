@@ -1,0 +1,24 @@
+**[Installation and how-to guide](https://argishtib.github.io/Armenian-Orthography-MS-Word-Add-On/)**
+
+| Your Word | Download |
+| --- | --- |
+| Windows | `ArmWriterPro-Setup.exe` |
+| Mac (not tested yet) | `ArmWriterPro-Mac.zip` |
+| Word on the web, or an administrator | `manifest.xml` |
+
+Needs Word 2016 or later, or Microsoft 365, and an internet connection.
+
+The Windows installer is not signed, so Windows may say "Windows protected your PC". Choose **More info**, then **Run anyway**. After installing, start ArmWriter Pro with its shortcut once each time you start Word.
+
+## New in 2.0
+
+- The add-in is now called ArmWriter Pro
+- Spell checker for the old and the new spelling, with suggestions and your own dictionary
+- Dictionary and thesaurus with about 19,000 words
+- Four tabs: Orthography Switch, Spell Checker, Hyphenation and Dictionary
+- Windows installer and Mac package
+
+## Known limits
+
+- Tested in Microsoft 365 on Windows only. Other versions from Word 2016 on are expected to work.
+- The words added to the HySpell spelling data and the Armenian labels still have to be checked by a fluent reader.

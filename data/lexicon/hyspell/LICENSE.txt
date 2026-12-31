@@ -1,0 +1,2 @@
+Made from SmallArmDic.txt of the HySpell project, https://github.com/hyspell
+MIT License. The full text is in licenses/ of the add-in's source.

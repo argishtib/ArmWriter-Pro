@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ArmWriter Pro</title>
+    <script>
+      if (!window.fetch) document.write('<script src="polyfills.js"><\/script>');
+    </script>
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <h1 data-text="title">ArmWriter Pro</h1>
+      <div class="hero-actions">
+        <select id="language" aria-label="Language / Լեզու">
+          <option value="en">English</option>
+          <option value="hy">Հայերեն</option>
+        </select>
+        <button id="settings" type="button" aria-controls="panel-settings" aria-expanded="false" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.83 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54c.05.24.25.42.49.42h3.8c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="card status-card">
+      <p id="status" role="status" aria-live="polite">Loading…</p>
+      <div id="progress-row" class="row" hidden>
+        <progress id="progress" max="1"></progress>
+        <button id="cancel" data-text="cancel">Cancel</button>
+      </div>
+    </section>
+
+    <div id="tabs" class="tabs" role="tablist">
+      <button id="tab-orthography" role="tab" aria-controls="panel-orthography" aria-selected="true" data-text="tabOrthography">Orthography Switch</button>
+      <button id="tab-spelling" role="tab" aria-controls="panel-spelling" aria-selected="false" data-text="tabSpelling">Spell Checker</button>
+      <button id="tab-hyphenation" role="tab" aria-controls="panel-hyphenation" aria-selected="false" data-text="tabHyphenation">Hyphenation</button>
+      <button id="tab-dictionary" role="tab" aria-controls="panel-dictionary" aria-selected="false" data-text="tabDictionary">Dictionary</button>
+    </div>
+
+    <div id="panel-dictionary" role="tabpanel" aria-labelledby="tab-dictionary" hidden>
+      <section class="card">
+        <button id="look-up" class="primary" data-text="lookUp">Look up the word in the document</button>
+        <label id="search-label" class="field" for="search-input" data-text="searchLabel">Or type a word</label>
+        <div class="row search">
+          <input id="search-input" type="text" autocomplete="off" spellcheck="false" aria-labelledby="search-label" />
+          <button id="search" data-text="search">Search</button>
+          <button id="search-back" data-text="back" hidden>Back</button>
+        </div>
+      </section>
+      <div id="search-results"></div>
+    </div>
+
+    <div id="panel-spelling" role="tabpanel" aria-labelledby="tab-spelling" hidden>
+      <section class="card review" id="spell-card" hidden>
+        <h2><span data-text="review">Check this word</span> <span id="spell-progress" class="hint"></span></h2>
+        <p id="spell-context" class="context"></p>
+        <p id="spell-reason" class="hint"></p>
+        <div id="spell-suggestions" class="alts"></div>
+        <label class="field">
+          <span data-text="replacement">Replace with</span>
+          <input id="spell-input" type="text" autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="row wrap">
+          <button id="spell-replace" class="primary" data-text="apply">Replace</button>
+          <button id="spell-replace-all" data-text="replaceAll">Replace all</button>
+          <button id="spell-ignore" data-text="ignore">Ignore</button>
+          <button id="spell-ignore-all" data-text="ignoreAll">Ignore all</button>
+        </div>
+        <div class="row wrap">
+          <button id="spell-add" data-text="addToDictionary">Add to my dictionary</button>
+          <button id="spell-show" data-text="showInDocument">Show in the document</button>
+          <button id="spell-stop" data-text="stopChecking">Stop checking</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-text="tabSpelling">Spell Checker</h2>
+        <p class="hint" data-text="scopeHint"></p>
+        <div class="row wrap">
+          <button id="check-spelling" class="primary" data-text="checkSpelling">Check spelling</button>
+        </div>
+      </section>
+
+      <section class="card" id="language-card">
+        <h2 data-text="redLines">Word's own red lines</h2>
+        <p class="hint" data-text="redLinesHint"></p>
+        <div class="row wrap">
+          <button id="mark-armenian" data-text="markArmenian">Mark the text as Armenian</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-text="personal">My dictionary</h2>
+        <p class="hint" data-text="personalHint"></p>
+        <div class="row search">
+          <input id="personal-input" type="text" autocomplete="off" spellcheck="false" aria-label="My dictionary / Իմ բառարանը" />
+          <button id="personal-add" data-text="add">Add</button>
+        </div>
+        <ul id="personal-list" class="custom-list"></ul>
+      </section>
+    </div>
+
+    <div id="panel-hyphenation" role="tabpanel" aria-labelledby="tab-hyphenation" hidden>
+      <section class="card">
+        <h2 data-text="hyphenation">Hyphenation</h2>
+        <p class="hint" data-text="scopeHint"></p>
+        <p class="hint" data-text="hyphenHint"></p>
+        <label class="field">
+          <span data-text="variant">Spelling of the text</span>
+          <select id="hyphen-variant">
+            <option value="auto" data-text="variantAuto">Detect automatically</option>
+            <option value="eastern" data-text="variantNew">New (reformed)</option>
+            <option value="western" data-text="variantOld">Old (classical)</option>
+          </select>
+        </label>
+        <div class="row wrap">
+          <button id="hyphenate" class="primary" data-text="hyphenate">Hyphenate</button>
+          <button id="remove-hyphens" data-text="removeHyphens">Remove hyphens</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="panel-orthography" role="tabpanel" aria-labelledby="tab-orthography">
+      <section class="card review" id="review-card" hidden>
+        <h2><span data-text="review">Check this word</span> <span id="review-progress" class="hint"></span></h2>
+        <p id="review-context" class="context"></p>
+        <p id="review-reason" class="hint"></p>
+        <div id="review-alternatives" class="alts"></div>
+        <label class="field">
+          <span data-text="replacement">Replace with</span>
+          <input id="review-input" type="text" autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="row wrap">
+          <button id="review-apply" class="primary" data-text="apply">Replace</button>
+          <button id="review-skip" data-text="skip">Skip</button>
+        </div>
+        <div class="row wrap">
+          <button id="review-always" data-text="always">Always use this</button>
+          <button id="review-never" data-text="never">Skip this word everywhere</button>
+          <button id="review-skip-all" data-text="skipAll">Skip all remaining</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-text="conversion">Orthography Switch</h2>
+        <p class="hint" data-text="scopeHint"></p>
+        <div class="row wrap">
+          <button id="convert-new" class="primary" data-text="convertNew">Convert to New</button>
+          <button id="convert-old" class="primary" data-text="convertOld">Convert to Old</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-text="customList">My word list</h2>
+        <p class="hint" data-text="customHint"></p>
+        <label class="field">
+          <span data-text="classical">Old spelling</span>
+          <input id="custom-classical" type="text" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="field">
+          <span data-text="reformed">New spelling</span>
+          <input id="custom-reformed" type="text" autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="row">
+          <button id="custom-add" data-text="add">Add</button>
+        </div>
+        <ul id="custom-list" class="custom-list"></ul>
+
+        <h3 data-text="transfer">Import or export</h3>
+        <label class="hint" for="transfer-text" data-text="transferHint"></label>
+        <textarea id="transfer-text" rows="4" spellcheck="false"></textarea>
+        <div class="row wrap">
+          <button id="custom-export" data-text="exportList">Show my list</button>
+          <button id="custom-open" data-text="openFile">Open file…</button>
+          <button id="custom-import" data-text="importList">Import this text</button>
+          <input id="custom-file" type="file" accept=".txt,.csv,.tsv" hidden />
+        </div>
+      </section>
+    </div>
+
+    <div id="panel-settings" hidden>
+      <section class="card">
+        <h2 data-text="settings">Settings</h2>
+        <label class="field">
+          <span data-text="variant">Spelling of the text</span>
+          <select id="spell-variant">
+            <option value="auto" data-text="variantAuto">Detect automatically</option>
+            <option value="reformed" data-text="variantNew">New (reformed)</option>
+            <option value="classical" data-text="variantOld">Old (classical)</option>
+          </select>
+        </label>
+        <label class="check"><input id="spell-names" type="checkbox" checked /> <span data-text="skipNames"></span></label>
+        <label class="check" id="underline-row"><input id="spell-underline" type="checkbox" checked /> <span data-text="underline"></span></label>
+        <div class="row wrap">
+          <button id="settings-done" class="primary" data-text="done">Done</button>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

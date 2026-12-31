@@ -1,0 +1,15 @@
+node_modules/
+dist/
+site/_build/
+installer/output/
+.vscode/
+*.log
+.DS_Store
+coverage/
+
+# Never published: other companies' programs, private notes, and definitions
+# whose copyright has not been cleared.
+Previous Software/
+.cursor/
+data/lexicon/wiktionary/
+docs/lexicon-sample-wiktionary.md

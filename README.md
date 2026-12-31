@@ -1,0 +1,129 @@
+# ArmWriter Pro
+
+Armenian writing tools for Microsoft Word: spell checker, switch between old and new spelling, hyphenation, and dictionary with synonyms. Free and open source.
+
+## Download
+
+| Your Word | Download |
+| --- | --- |
+| **Windows** | **[ArmWriterPro-Setup.exe](https://github.com/argishtib/Armenian-Orthography-MS-Word-Add-On/releases/latest/download/ArmWriterPro-Setup.exe)** |
+| **Mac** (not tested yet) | [ArmWriterPro-Mac.zip](https://github.com/argishtib/Armenian-Orthography-MS-Word-Add-On/releases/latest/download/ArmWriterPro-Mac.zip) |
+| **Word on the web**, or an administrator | [manifest.xml](https://github.com/argishtib/Armenian-Orthography-MS-Word-Add-On/releases/latest/download/manifest.xml) |
+
+Needs Word 2016 or later, or Microsoft 365, and an internet connection.
+
+**[Open the full how-to guide](https://argishtib.github.io/Armenian-Orthography-MS-Word-Add-On/)**
+
+## Install on Windows in three steps
+
+1. Download `ArmWriterPro-Setup.exe`, save your documents and close Word.
+2. Open the file and follow the steps. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**. The installer is not signed with a paid certificate, so Windows does not know its publisher.
+3. Start ArmWriter Pro with its shortcut. The buttons appear at the right end of the **Home** tab.
+
+![The ArmWriter Pro buttons on the Home tab](site/images/ribbon.png)
+
+After each restart of Word, start ArmWriter Pro once with the shortcut, or choose **Home > Add-ins > ArmWriter Pro**. The buttons then stay in all documents until you close Word.
+
+To uninstall, open **Settings > Apps > Installed apps** in Windows. The guide has the steps for [Mac, Word on the web and organizations](https://argishtib.github.io/Armenian-Orthography-MS-Word-Add-On/#install).
+
+## What it does
+
+Every tool works on the selected text, or on the whole document if nothing is selected.
+
+| Tab | What it does |
+| --- | --- |
+| **Orthography Switch** | Converts between the old (classical) and new (reformed) spelling. Asks about words with several possible spellings. |
+| **Spell Checker** | Finds misspelled words in either spelling and suggests corrections. Has your own dictionary. |
+| **Hyphenation** | Lets Word break Armenian words at the end of a line, with hidden hyphens. |
+| **Dictionary** | Shows meanings and synonyms, and can put a synonym in your document. |
+
+<img src="site/images/spell-checker.png" width="260" alt="The Spell Checker tab"> <img src="site/images/dictionary.png" width="260" alt="The Dictionary tab">
+
+Formatting, comments, tables and footnotes are kept, and Undo reverses a change. Proofread the result before you publish it.
+
+## Supported versions of Word
+
+| Word | Status |
+| --- | --- |
+| Microsoft 365 on Windows | Tested (build 16.0.20625) |
+| Word 2024 and 2021 on Windows | Expected to work, not tested |
+| Word 2019 and 2016 on Windows | Expected to work, not tested. The pane was tested in the Internet Explorer 11 engine these versions can use, with a stand-in for Word. |
+| Word on Mac, 2016 or later | Expected to work, not tested |
+| Word on the web | Expected to work, not tested |
+| Word 2013 and earlier, phones and tablets | Not supported |
+
+Limits in older versions:
+
+- Footnotes and endnotes are only changed in versions that support WordApi 1.5.
+- Word 2016 may not show the ribbon buttons. Open the pane from **Insert > My Add-ins** instead.
+- Word 2016 cannot tell where the cursor is, or when a selection starts inside a word. Select whole words.
+- Word 2016 and 2019 change words one at a time, which is slower in long documents.
+- **Mark the text as Armenian** needs WordApiDesktop 1.3, which came to Microsoft 365 in 2025.
+
+## Good to know
+
+- **Privacy:** your text stays on your computer. The program and dictionaries are loaded from GitHub. Looking up a word reads one file of several hundred words, so GitHub does not see the word. Only clicking a Nayiri.com link sends that one word to Nayiri.com.
+- **Spell checker:** it looks at single words. It does not check grammar or notice a typing error that is another real word.
+- **Underlines:** the pane can also underline misspelled words in the document where Word supports it. The Word version used for testing refused this function, so underlines are untested. The list in the pane works everywhere.
+- **Track Changes:** spelling changes are tracked. Tracking is paused while hyphens are added or removed and while text is marked as Armenian, because the words do not change.
+- **Synonyms** are inserted in their base form and in the spelling of the document.
+- **Your word lists** are stored on the computer you use.
+
+Time for a 140-page document (39,200 words) on the test computer: spell check 1.4 seconds, conversion 7 seconds, hyphenation 24 seconds, removing hyphens 14 seconds.
+
+## Accuracy of the spell checker
+
+- The compact HySpell data gives the same answer as standard Hunspell for all 21,981 words compared. That was measured before the additions below.
+- With 400 artificial typing errors in the new spelling, the right word is the first suggestion for 338 and among the first five for 389. In the old spelling it is 346 and 392. About 5% of the artificial errors were other real words, which no spell checker of this kind can notice.
+- In a 57,551-word sample of Armenian Wikipedia, 3.4% of the words were lower-case words it does not know. Names are often unknown too, and can be skipped with an option.
+- `data/additions/` has everyday words that HySpell lacks. **They still have to be checked by a fluent reader**, like the sample entries in `docs/`, the sentences in `tests/sentences.ts` and the Armenian labels in `src/taskpane/i18n.ts`. Corrections are welcome.
+
+## Development
+
+Requires Node.js 22.22.2 or later in version 22, or 24.15 or later, and Word on Windows.
+
+```powershell
+npm install
+npm run certs
+npm run dev-server
+```
+
+If npm reports a certificate error, run `$env:NODE_OPTIONS="--use-system-ca"` first.
+
+Keep the server running. In another terminal, `npm start` opens Word with the add-in, and `npm stop` removes it again. If Word shows "WebView Stop On Load", choose **Cancel**.
+
+```powershell
+npm test
+npm run typecheck
+npm run dictionary   # rebuilds data/dictionary.txt from data/hyspell
+npm run spelling     # rebuilds data/spelling from data/hyspell and data/additions
+npm run lexicon      # rebuilds data/lexicon from data/hyspell and Armenian Wiktionary (downloads 40 MB once)
+```
+
+### Dictionary data
+
+`dictionarySources` in `addin.config.json` sets which dictionaries are built into the add-in. The public version uses `["hyspell"]`: 19,232 words with 13,263 definitions and 25,042 synonyms.
+
+`npm run lexicon` can also make a much larger dictionary from Armenian Wiktionary (166,915 words). It is not included here. Wiktionary offers its text under CC BY-SA 4.0, but about three quarters of the pages name printed dictionaries as their source, among them Aghayan (1976), the Academy of Sciences (1969), Sukiasyan (1967 and 2009) and Galstyan (2011). No record was found that their publishers agreed. Clear this up with Wiktionary's editors or a lawyer before publishing that data.
+
+### Publishing
+
+Every change on `main` is tested and published as the website, with the add-in under `/app`. For a new version with downloads:
+
+1. Set the same version in `package.json` and `manifest.xml` (`2.1.0` and `2.1.0.0`), and update `docs/release-notes.md`.
+2. Push the change, and wait until the website is published.
+3. Push a tag with that version, for example `v2.1.0`. The workflow builds the EXE, ZIP and manifest and creates the release.
+
+To build the downloads on your own computer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and run:
+
+```powershell
+npm run build
+npm run downloads
+ISCC /DAppVersion=2.0.0 installer\ArmWriterPro.iss
+```
+
+For your own copy at another address, change `url` in `addin.config.json`. The guide and the installer contain the address as well.
+
+## License
+
+The program code is under the [MIT License](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the data and libraries.
