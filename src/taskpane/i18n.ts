@@ -82,6 +82,7 @@ const texts = {
   voiceHigher: { en: "Higher", hy: "Ավելի բարակ" },
   voiceHighest: { en: "Much higher", hy: "Շատ ավելի բարակ" },
   readAloud: { en: "Read", hy: "Կարդալ" },
+  readingAloud: { en: "Reading", hy: "Կարդում է" },
   pauseReading: { en: "Pause", hy: "Դադար" },
   continueReading: { en: "Continue", hy: "Շարունակել" },
   stopReading: { en: "Stop", hy: "Կանգնեցնել" },
@@ -120,6 +121,10 @@ const texts = {
   },
   startDictation: { en: "Start", hy: "Սկսել" },
   stopDictation: { en: "Stop", hy: "Կանգնեցնել" },
+  dictateListening: {
+    en: "Listening. Speak Armenian. Each phrase appears after a short pause.",
+    hy: "Լսում է։ Խոսեք հայերեն։ Յուրաքանչյուր արտահայտություն կարճ դադարից հետո հայտնվում է։",
+  },
   dictateStarted: {
     en: "Dictation was started. You can speak when Windows shows the microphone in the taskbar. The first start can take up to a minute, because antivirus programs check it. If nothing happens, run the Windows installer again and choose Armenian dictation.",
     hy: "Թելադրությունը գործարկվեց։ Կարող եք խոսել, երբ Windows-ի խնդրագոտում երևա խոսափողը։ Առաջին անգամ դա կարող է տևել մինչև մեկ րոպե, քանի որ հակավիրուսային ծրագիրը ստուգում է այն։ Եթե ոչինչ տեղի չունենա, նորից գործարկեք Windows-ի տեղադրիչը և ընտրեք հայերեն թելադրությունը։",
@@ -139,7 +144,7 @@ const texts = {
     hy: "HySpell - Փոքր բառարան (արևմտահայերեն)",
   },
   dictAghayan: { en: "Nayiri - Aghayan (Eastern Armenian)", hy: "Նայիրի - Աղայան (արևելահայերեն)" },
-  dictMalkhasiants: { en: "Nayiri - Malkhasiants (Western Armenian)", hy: "Նայիրի - Մալխասյանց (արևմտահայերեն)" },
+  dictMalkhasiants: { en: "Nayiri - Malkhasiants (Eastern Armenian)", hy: "Նայիրի - Մալխասյանց (արևելահայերեն)" },
   dictAcademy: { en: "Nayiri - Academy dictionary (Eastern Armenian)", hy: "Նայիրի - Ակադեմիական բառարան (արևելահայերեն)" },
   dictDonigian: { en: "Nayiri - Donigian (Western Armenian)", hy: "Նայիրի - Տոնիկյան (արևմտահայերեն)" },
   dictSukiasyan1967: {

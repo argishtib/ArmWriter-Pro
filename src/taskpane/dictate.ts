@@ -5,11 +5,28 @@ import { setReading } from "./voice";
 import { canUseHelper, copyText, launchHelper, makeRoomForPrompt, nextRequestNumber } from "./windowsHelper";
 
 let setStatus: (message: string) => void;
+let dictating = false;
 
 export function bindDictate(status: (message: string) => void): void {
   setStatus = status;
+  dictating = false;
   onClick("stop-dictation", stopDictation);
   onClick("tab-dictate", makeRoomForPrompt);
+  renderDictate();
+}
+
+export function isDictating(): boolean {
+  return dictating;
+}
+
+/** Restores the listening line and the main button after a language change. */
+export function renderDictate(): void {
+  const listening = byId("dictate-listening");
+  listening.hidden = !dictating;
+  listening.textContent = t("dictateListening");
+  byId<HTMLButtonElement>("dictate").disabled = dictating;
+  byId("dictate").classList.toggle("primary", !dictating);
+  byId("stop-dictation").classList.toggle("primary", dictating);
 }
 
 /** Nothing may be awaited before the copy, so that it still belongs to the click. */
@@ -27,6 +44,8 @@ export function startDictation(): void {
   setReading("");
   makeRoomForPrompt();
   launchHelper("dictate");
+  dictating = true;
+  renderDictate();
   setStatus(t("dictateStarted"));
 }
 
@@ -38,5 +57,7 @@ function stopDictation(): void {
   if (!copyText(STOP_REQUEST)) {
     launchHelper("stop");
   }
+  dictating = false;
+  renderDictate();
   setStatus(t("dictateStopped"));
 }

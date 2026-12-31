@@ -112,6 +112,7 @@
           <button id="dictate" class="primary" data-text="startDictation">Start</button>
           <button id="stop-dictation" data-text="stopDictation">Stop</button>
         </div>
+        <p id="dictate-listening" class="dictate-listening" data-text="dictateListening" hidden></p>
         <p class="hint" data-text="dictatePrivacy"></p>
         <p class="hint" data-text="dictateClipboardHint"></p>
       </section>
@@ -123,7 +124,7 @@
           <span data-text="dictionaryChoice">Dictionary</span>
           <select id="dictionary-choice">
             <option value="nayiri-24" data-text="dictAghayan" selected>Nayiri - Aghayan (Eastern Armenian)</option>
-            <option value="nayiri-6" data-text="dictMalkhasiants">Nayiri - Malkhasiants (Western Armenian)</option>
+            <option value="nayiri-6" data-text="dictMalkhasiants">Nayiri - Malkhasiants (Eastern Armenian)</option>
             <option value="nayiri-29" data-text="dictAcademy">Nayiri - Academy dictionary (Eastern Armenian)</option>
             <option value="nayiri-8" data-text="dictDonigian">Nayiri - Donigian (Western Armenian)</option>
             <option value="nayiri-25" data-text="dictSukiasyan1967">Nayiri - Sukiasyan synonyms 1967 (Eastern Armenian)</option>
@@ -135,7 +136,6 @@
         <label id="search-label" class="field" for="search-input" data-text="searchLabel">Or type a word</label>
         <div class="row search">
           <input id="search-input" type="text" autocomplete="off" spellcheck="false" aria-labelledby="search-label" />
-          <button id="search" data-text="search">Search</button>
           <button id="search-back" data-text="back" hidden>Back</button>
         </div>
       </section>

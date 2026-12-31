@@ -53,7 +53,6 @@ export function bindDictionary(source: Lexicon, run: Perform): void {
   lexicon = source;
   perform = run;
   rememberDictionaryChoice();
-  onClick("search", () => void searchTyped());
   byId("search-input").addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       void searchTyped();
@@ -212,7 +211,6 @@ export function renderDictionary(): void {
   if (nayiriUrl) {
     const card = add(results, "section", "", "card");
     add(card, "p", t("nayiriOpened", { word }), "context");
-    addButton(card, t("nayiriAgain"), () => openNayiriSearch(nayiriUrl), "primary");
     return;
   }
   if ((target || fixed) && matches.length > 0) {

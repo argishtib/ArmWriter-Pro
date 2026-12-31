@@ -9,7 +9,8 @@ vi.mock("../src/word/document", () => ({
   readScopeText: async () => documentText.value,
 }));
 
-import { bindVoice, readAloud, speakWord, stopReading } from "../src/taskpane/voice";
+import { setLanguage, translatePage } from "../src/taskpane/i18n";
+import { bindVoice, readAloud, renderVoice, speakWord, stopReading } from "../src/taskpane/voice";
 
 const page = readFileSync("src/taskpane/taskpane.html", "utf8");
 const body = page.slice(page.indexOf("<body>") + 6, page.indexOf("</body>"));
@@ -50,6 +51,7 @@ beforeEach(() => {
     return true;
   };
   bindVoice(perform, (message) => (status = message));
+  setLanguage("en");
   stopReading();
   document.querySelectorAll("iframe").forEach((frame) => frame.remove());
   copied = [];
@@ -57,6 +59,8 @@ beforeEach(() => {
 
 /** The copied requests without their numbers. */
 const requests = (): string[] => copied.map((text) => text.replace(/#\d+/, "#"));
+const readButton = (): HTMLButtonElement => document.getElementById("read-aloud") as HTMLButtonElement;
+const pauseButton = (): HTMLButtonElement => document.getElementById("pause-reading") as HTMLButtonElement;
 
 describe("read aloud in the pane", () => {
   it("speaks a dictionary word while the Read Aloud tab is hidden", async () => {
@@ -71,6 +75,8 @@ describe("read aloud in the pane", () => {
     await readAloud();
     expect(status).toContain("Press Read again");
     expect(launched()).toEqual([]);
+    expect(readButton().disabled).toBe(false);
+    expect(readButton().textContent).toBe("Read");
 
     mayCopy = true;
     documentText.value = "";
@@ -109,18 +115,53 @@ describe("read aloud in the pane", () => {
   });
 
   it("pauses and continues the same reading, without starting the helper again", async () => {
-    const button = document.getElementById("pause-reading") as HTMLButtonElement;
+    const button = pauseButton();
     expect(button.disabled).toBe(true);
+    expect(readButton().disabled).toBe(false);
+    expect(readButton().textContent).toBe("Read");
     await readAloud();
+    expect(readButton().disabled).toBe(true);
+    expect(readButton().textContent).toBe("Reading");
+    expect(button.disabled).toBe(false);
     button.click();
     expect(button.textContent).toBe("Continue");
+    expect(readButton().disabled).toBe(false);
+    expect(readButton().textContent).toBe("Read");
     button.click();
     expect(button.textContent).toBe("Pause");
+    expect(readButton().disabled).toBe(true);
+    expect(readButton().textContent).toBe("Reading");
     expect(copied[1]).toBe("armwriter-voice:pause");
     expect(copied[2]).toBe(copied[0]);
     expect(launched()).toEqual(["armwriter-voice:speak"]);
     stopReading();
     expect(button.disabled).toBe(true);
+    expect(readButton().disabled).toBe(false);
+    expect(readButton().textContent).toBe("Read");
+  });
+
+  it("ignores another Read until Pause or Stop", async () => {
+    await readAloud();
+    await readAloud();
+    expect(copied).toHaveLength(1);
+    expect(launched()).toEqual(["armwriter-voice:speak"]);
+    pauseButton().click();
+    await readAloud();
+    expect(copied).toHaveLength(3);
+    expect(readButton().disabled).toBe(true);
+    stopReading();
+    await readAloud();
+    expect(copied.filter((text) => text.startsWith("armwriter-voice:speak"))).toHaveLength(3);
+  });
+
+  it("keeps the Reading label after a language change", async () => {
+    await readAloud();
+    setLanguage("hy");
+    translatePage();
+    renderVoice();
+    expect(readButton().textContent).toBe("Կարդում է");
+    expect(readButton().disabled).toBe(true);
+    expect(pauseButton().textContent).toBe("Դադար");
   });
 
   it("starts a new reading normally after a pause", async () => {
@@ -145,8 +186,9 @@ describe("read aloud in the pane", () => {
 
   it("gives every Read a new number", async () => {
     await readAloud();
+    pauseButton().click();
     await readAloud();
-    const numbers = copied.map((text) => Number(/#(\d+)/.exec(text)![1]));
+    const numbers = copied.filter((text) => text.startsWith("armwriter-voice:speak")).map((text) => Number(/#(\d+)/.exec(text)![1]));
     expect(numbers[1]).toBeGreaterThan(numbers[0]);
   });
 

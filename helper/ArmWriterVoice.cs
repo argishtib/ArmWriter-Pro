@@ -181,6 +181,10 @@ internal static partial class ArmWriterVoice
                         Trace("request " + request.Id);
                         passed = request.Command == "dictate" ? Dictate(request) : Read(request);
                         SetLastRead(request.Id + " done");
+                        if (passed && request.Command != "dictate")
+                        {
+                            MarkAnswered(request);
+                        }
                         request = next;
                     }
                     return passed ? 0 : 1;
@@ -696,8 +700,29 @@ internal static partial class ArmWriterVoice
     }
 
     /* Clipboard. The pane has already replaced what the user had copied, so that cannot be put back.
-       The text to read stays there: Norton runs an unknown program once to check it and then again for
-       real, and if the first run cleared the clipboard, the second one would have nothing to read. */
+       Norton runs an unknown program once in isolation and then again for real. The first run can be heard,
+       but the files it writes are lost, so last-read.txt does not tell the second run about it. That is why
+       a reading that ended also replaces its request here. If the first run could not read, the text stays. */
+
+    private const string Answered = Protocol + "answered#";
+
+    /// Leaves the clipboard alone if it has something newer than this request.
+    private static void MarkAnswered(Request request)
+    {
+        Request left = ParseRequest(ReadClipboard() ?? "");
+        if (left == null || left.Id != request.Id)
+        {
+            return;
+        }
+        try
+        {
+            Clipboard.SetText(Answered + request.Id);
+        }
+        catch (Exception)
+        {
+            // At worst, the text is read again.
+        }
+    }
 
     private static Request WaitForRequest(out bool stopped)
     {
@@ -711,7 +736,7 @@ internal static partial class ArmWriterVoice
             {
                 // Paused before this program could start. Continue puts the request back.
                 held = held || IsPauseRequest(text);
-                stopped = IsStopRequest(text);
+                stopped = IsStopRequest(text) || text.StartsWith(Answered, StringComparison.Ordinal);
                 Request request = stopped ? null : ParseRequest(text);
                 if (stopped || request != null)
                 {

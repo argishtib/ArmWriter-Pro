@@ -31,11 +31,11 @@ import {
 } from "../word/document";
 import { fetchLexiconJson, LexiconSource, type SourceName } from "../engine/lexicon/source";
 import { Lexicon } from "../engine/lexicon/lexicon";
-import { bindDictate, startDictation } from "./dictate";
+import { bindDictate, isDictating, renderDictate, startDictation } from "./dictate";
 import { bindDictionary, lookUpInDocument, refreshDictionary, renderDictionary } from "./dictionary";
 import { byId, onClick } from "./dom";
 import { bindSpelling, checkSpelling, closeSpelling, renderPersonalWords, renderSpelling, setPairWords } from "./spelling";
-import { bindVoice, setVoiceConverter } from "./voice";
+import { bindVoice, renderVoice, setVoiceConverter } from "./voice";
 import { initLanguage, setLanguage, t, translatePage, type Language, type TextKey } from "./i18n";
 
 /** Set by webpack from addin.config.json. */
@@ -74,7 +74,6 @@ const ACTION_BUTTONS = [
   "custom-add",
   "custom-import",
   "look-up",
-  "search",
   "check-spelling",
   "spell-replace",
   "spell-replace-all",
@@ -147,7 +146,9 @@ Office.onReady(async () => {
 
 function bindUi(): void {
   for (const id of Object.keys(ACTIONS)) {
-    onClick(id, () => void ACTIONS[id]());
+    if (document.getElementById(id)) {
+      onClick(id, () => void ACTIONS[id]());
+    }
   }
   TABS.forEach((name) => onClick(`tab-${name}`, () => showTab(name)));
   onClick("settings", () => setSettings(!settingsOpen));
@@ -186,11 +187,20 @@ function bindUi(): void {
     renderCustomList();
     renderReview();
     renderDictionary();
+    renderDictate();
+    renderVoice();
     if (converter) {
       renderSpelling();
       renderPersonalWords();
     }
-    if (!busy) {
+    if (busy) {
+      for (const id of ACTION_BUTTONS) {
+        byId<HTMLButtonElement>(id).disabled = true;
+      }
+    }
+    if (isDictating()) {
+      setStatus(t("dictateStarted"));
+    } else if (!busy) {
       setStatus(t("ready"));
     }
   });
@@ -614,6 +624,9 @@ function setBusy(next: boolean): void {
   byId<HTMLButtonElement>("cancel").disabled = false;
   byId<HTMLProgressElement>("progress").removeAttribute("value");
   byId("progress-row").hidden = !next || !converter;
+  if (!next) {
+    renderVoice();
+  }
 }
 
 function setStatus(message: string): void {

@@ -28,7 +28,7 @@ try {
     check(`parse ${url}`, run.stdout.trim() === expected && run.status === (expected ? 0 : 1));
   }
 
-  request(passages);
+  const answered = request(passages);
   let run = await start("armwriter-voice:speak").done;
   let steps = trace(run.pid);
   const plays = steps.filter((step) => /^play \d/.test(step.what));
@@ -39,9 +39,14 @@ try {
   }
   check("starts within 4 seconds", plays[0].at - steps[0].at < 4000, `${plays[0].at - steps[0].at} ms after Piper starts`);
   check("no gap between passages", gaps.every((gap) => gap < 100), `${gaps.join(", ")} ms`);
-  check("leaves the text on the clipboard for a second run", readClipboard().includes(passages[0]));
+  check("marks the request as answered on the clipboard", readClipboard().startsWith("armwriter-voice:answered#"));
   check("leaves no audio and no Piper", cleaned());
 
+  // Norton's isolated run leaves only the marker, because the files it writes are lost.
+  run = await start("armwriter-voice:speak").done;
+  check("a second run after the marker stays silent", run.code === 0 && has(run.pid, "already stopped"));
+
+  writeClipboard(answered);
   run = await start("armwriter-voice:speak").done;
   check("a late start does not read the same request again", run.code === 0 && has(run.pid, "already read") && !has(run.pid, "play 0"));
 

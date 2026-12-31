@@ -26,51 +26,66 @@ const supports = (version: string): boolean => Office.context.requirements.isSet
 
 const plainWord = (word: string): string => stripInnerMarks(stripHyphenMarks(word)).plain;
 
+interface LocatedWord {
+  word: string;
+  selection: Word.Range;
+  paragraph?: Word.Range;
+  text?: string;
+  span?: WordSpan;
+}
+
+/** Finds the first selected word, whole even if only a part is selected, or the word at the cursor. */
+async function locateWord(context: Word.RequestContext): Promise<LocatedWord | null> {
+  const selection = context.document.getSelection();
+  selection.load("text");
+
+  if (supports("1.3")) {
+    const paragraph = selection.paragraphs.getFirst().getRange("Content");
+    const before = paragraph.getRange("Start").expandTo(selection.getRange("Start"));
+    // Letters deleted with Track Changes on are still part of the plain text.
+    const read = [paragraph, before, selection].map((range) => {
+      if (supports("1.4")) {
+        const reviewed = range.getReviewedText("Current");
+        return () => reviewed.value;
+      }
+      range.load("text");
+      return () => range.text;
+    });
+    await context.sync();
+    const [text, textBefore, selected] = read.map((value) => value());
+    const skipped = selected.split("").findIndex(isArmenianLetter);
+    const span = selected && skipped < 0 ? null : wordAt(text, textBefore.length + Math.max(skipped, 0));
+    if (span) {
+      return { word: span.word, selection, paragraph, text, span };
+    }
+  } else {
+    await context.sync();
+  }
+  // Word 2016 cannot tell where the cursor is, so there the word has to be selected.
+  const span = wordSpans(selection.text)[0];
+  return span ? { word: span.word, selection, span } : null;
+}
+
 /** Finds the first selected word, whole even if only a part is selected, or the word at the cursor. */
 export async function captureWord(): Promise<FoundWord | null> {
   return Word.run(async (context) => {
-    const selection = context.document.getSelection();
-    selection.load("text");
-    let search: { matches: Word.RangeCollection; index: number; expected: number } | null = null;
-    let word = "";
-
-    if (supports("1.3")) {
-      const paragraph = selection.paragraphs.getFirst().getRange("Content");
-      const before = paragraph.getRange("Start").expandTo(selection.getRange("Start"));
-      // Letters deleted with Track Changes on are still part of the plain text.
-      const read = [paragraph, before, selection].map((range) => {
-        if (supports("1.4")) {
-          const reviewed = range.getReviewedText("Current");
-          return () => reviewed.value;
-        }
-        range.load("text");
-        return () => range.text;
-      });
-      await context.sync();
-      const [text, textBefore, selected] = read.map((value) => value());
-      const skipped = selected.split("").findIndex(isArmenianLetter);
-      const span = selected && skipped < 0 ? null : wordAt(text, textBefore.length + Math.max(skipped, 0));
-      if (span) {
-        const query = searchable(text.slice(span.start, span.end));
-        const matches = paragraph.search(query, { matchCase: true });
-        word = span.word;
-        search = {
-          matches,
-          index: countMatches(searchable(text.slice(0, span.start)), query),
-          expected: countMatches(searchable(text), query),
-        };
-      }
-    } else {
-      await context.sync();
+    const located = await locateWord(context);
+    if (!located) {
+      return null;
     }
-    if (!search) {
-      // Word 2016 cannot tell where the cursor is, so there the word has to be selected.
-      const span = wordSpans(selection.text)[0];
-      if (!span) {
-        return null;
-      }
-      const query = searchable(selection.text.slice(span.start, span.end));
-      word = span.word;
+    const { selection, paragraph, text, span } = located;
+    let word = located.word;
+    let search: { matches: Word.RangeCollection; index: number; expected: number };
+    if (paragraph && text && span) {
+      const query = searchable(text.slice(span.start, span.end));
+      search = {
+        matches: paragraph.search(query, { matchCase: true }),
+        index: countMatches(searchable(text.slice(0, span.start)), query),
+        expected: countMatches(searchable(text), query),
+      };
+    } else {
+      const query = searchable(selection.text.slice(span!.start, span!.end));
+      word = span!.word;
       search = {
         matches: selection.search(query, { matchCase: true }),
         index: 0,

@@ -101,6 +101,16 @@ h3 { margin: 16px 0 4px; font-size: 14px; }
 .row > * { margin: 4px; }
 .row.wrap { flex-wrap: wrap; }
 
+.dictate-listening {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  background: #f3e7d4;
+  border-left: 4px solid #7a1f2b;
+  color: #2b2118;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 button, select, input, textarea { font: inherit; }
 
 button {
@@ -119,6 +129,13 @@ button.primary {
 }
 
 button:disabled { opacity: 0.5; cursor: default; }
+
+#dictate:disabled {
+  opacity: 1;
+  background: #cbbba8;
+  border-color: #cbbba8;
+  color: #6d5d4e;
+}
 
 button:focus, input:focus, select:focus, textarea:focus {
   outline: 2px solid #2f6fb3;

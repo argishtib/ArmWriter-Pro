@@ -47,6 +47,9 @@ export function setVoiceConverter(source: OrthographyConverter): void {
 }
 
 export function readAloud(): Promise<void> {
+  if (isReadingLocked()) {
+    return Promise.resolve();
+  }
   return perform(async () => {
     if (!canUseHelper()) {
       return [t("voiceNeedsWindows")];
@@ -115,16 +118,32 @@ function pauseOrContinue(): void {
 /** Without a request there is nothing to pause. */
 export function setReading(request: string): void {
   reading = request;
-  byId<HTMLButtonElement>("pause-reading").disabled = !request;
   setPaused(false);
 }
 
 function setPaused(value: boolean): void {
   paused = value;
-  const key = paused ? "continueReading" : "pauseReading";
-  const button = byId("pause-reading");
-  button.setAttribute("data-text", key);
-  button.textContent = t(key);
+  renderVoice();
+}
+
+/** True while speech is going on, so Read cannot start another reading. */
+function isReadingLocked(): boolean {
+  return Boolean(reading) && !paused;
+}
+
+/** Restores the Read and Pause buttons after a reading change, a busy spell, or a language change. */
+export function renderVoice(): void {
+  const locked = isReadingLocked();
+  const read = byId<HTMLButtonElement>("read-aloud");
+  const readKey = locked ? "readingAloud" : "readAloud";
+  read.setAttribute("data-text", readKey);
+  read.textContent = t(readKey);
+  read.disabled = locked;
+  const pause = byId<HTMLButtonElement>("pause-reading");
+  const pauseKey = paused ? "continueReading" : "pauseReading";
+  pause.setAttribute("data-text", pauseKey);
+  pause.textContent = t(pauseKey);
+  pause.disabled = !reading;
 }
 
 function preparePayload(text: string): string {
