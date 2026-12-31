@@ -548,8 +548,14 @@
       if (entry) node.setAttribute("aria-label", entry[language]);
     });
 
-    const select = document.getElementById("language");
-    if (select) select.value = language;
+    const group = document.getElementById("language");
+    if (group) {
+      group.querySelectorAll("[data-lang]").forEach((option) => {
+        const selected = option.getAttribute("data-lang") === language;
+        option.setAttribute("aria-checked", selected ? "true" : "false");
+        option.tabIndex = selected ? 0 : -1;
+      });
+    }
     try {
       localStorage.setItem(STORAGE_KEY, language);
     } catch (error) {
@@ -558,9 +564,27 @@
     fillDownloadVersion();
   }
 
-  const select = document.getElementById("language");
-  if (select) {
-    select.addEventListener("change", () => apply(select.value));
+  const group = document.getElementById("language");
+  if (group) {
+    const options = Array.from(group.querySelectorAll("[data-lang]"));
+    group.addEventListener("click", (event) => {
+      const option = event.target.closest("[data-lang]");
+      if (!option || option.getAttribute("aria-checked") === "true") return;
+      apply(option.getAttribute("data-lang"));
+    });
+    group.addEventListener("keydown", (event) => {
+      const current = options.indexOf(document.activeElement);
+      if (current < 0) return;
+      let next = current;
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (current + 1) % options.length;
+      else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (current - 1 + options.length) % options.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = options.length - 1;
+      else return;
+      event.preventDefault();
+      options[next].focus();
+      apply(options[next].getAttribute("data-lang"));
+    });
   }
   apply(savedLanguage());
   loadLatestVersion();
