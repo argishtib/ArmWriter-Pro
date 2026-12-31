@@ -1,4 +1,6 @@
 export type VoiceSpeed = "slow" | "normal" | "fast";
+/** One Armenian voice at four pitches. */
+export type VoiceType = "standard" | "deeper" | "higher" | "highest";
 export type VoiceCommand = "speak" | "speak-slow" | "speak-fast" | "stop";
 
 /**
@@ -27,9 +29,13 @@ export function voiceProtocolUrl(command: VoiceCommand): string {
 /** What the pane copies to stop a reading. The helper watches the clipboard, so nothing has to be started. */
 export const STOP_REQUEST = voiceProtocolUrl("stop");
 
+/** What the pane copies to pause. To go on, it copies the same speechRequest again. */
+export const PAUSE_REQUEST = "armwriter-voice:pause";
+
 /** What the pane copies to start a reading. The number tells the helper which requests it has read already. */
-export function speechRequest(command: VoiceCommand, id: number, payload: string): string {
-  return `${voiceProtocolUrl(command)}#${id}\n\n${payload}`;
+export function speechRequest(command: VoiceCommand, id: number, payload: string, voice: VoiceType = "standard"): string {
+  const suffix = voice === "standard" ? "" : `#${voice}`;
+  return `${voiceProtocolUrl(command)}#${id}${suffix}\n\n${payload}`;
 }
 
 export function speakCommand(speed: VoiceSpeed): VoiceCommand {

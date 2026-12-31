@@ -11,6 +11,7 @@ import { readDocumentText } from "../word/document";
 import { captureWord, releaseWord, replaceCapturedWord, type CapturedWord } from "../word/wordAtCursor";
 import { add, addButton, addLink, byId, onClick } from "./dom";
 import { t, type TextKey } from "./i18n";
+import { nayiriByValue, nayiriSearchUrl, openNayiriSearch } from "./nayiri";
 import { speakWord } from "./voice";
 
 /** Runs one operation at a time and shows the lines it returns as the status. */
@@ -19,6 +20,7 @@ type Perform = (work: () => Promise<string[]>) => Promise<void>;
 interface View {
   word: string;
   matches: LexiconMatch[];
+  nayiriUrl?: string;
 }
 
 const SHOWN_DEFINITIONS = 6;
@@ -27,6 +29,7 @@ const SHOWN_RELATED = 12;
 
 const HYSPELL_URL = "https://github.com/hyspell/HySpell_3.0.1";
 const LICENSE_URL = "https://creativecommons.org/licenses/by-sa/4.0/";
+const DICTIONARY_CHOICE_KEY = "armenian-orthography-dictionary";
 /** The first book prints classical spelling, the other two reformed. */
 const NAYIRI: Array<{ id: number; label: TextKey; spelling: DocumentSpelling }> = [
   { id: 6, label: "malkhasiants", spelling: "classical" },
@@ -49,6 +52,7 @@ let fixed = false;
 export function bindDictionary(source: Lexicon, run: Perform): void {
   lexicon = source;
   perform = run;
+  rememberDictionaryChoice();
   onClick("search", () => void searchTyped());
   byId("search-input").addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
@@ -122,10 +126,58 @@ async function readSpelling(word: string): Promise<void> {
 }
 
 async function show(word: string): Promise<string[]> {
-  view = { word, matches: await lexicon.lookUp(word, spelling) };
+  const nayiri = nayiriByValue(byId<HTMLSelectElement>("dictionary-choice").value);
+  if (nayiri) {
+    const query = lexicon.inSpelling(word, nayiri.spelling).text;
+    const nayiriUrl = nayiriSearchUrl(nayiri.id, query);
+    view = { word, matches: [], nayiriUrl };
+    openNayiriSearch(nayiriUrl);
+    renderDictionary();
+    window.scrollTo(0, 0);
+    return [t("nayiriOpened", { word: query })];
+  }
+  view = { word, matches: await lexicon.lookUp(word, spelling, displayMode()) };
   renderDictionary();
   window.scrollTo(0, 0);
   return [t(view.matches.length > 0 ? "found" : "notFound", { word })];
+}
+
+/** Looks the current word up again after the New Orthography setting changes. */
+export function refreshDictionary(): void {
+  if (!lexicon || !perform) {
+    return;
+  }
+  if (!view) {
+    renderDictionary();
+    return;
+  }
+  void perform(() => show(view!.word));
+}
+
+function displayMode(): "reformed" | "original" {
+  return byId<HTMLInputElement>("dict-new-orthography").checked ? "reformed" : "original";
+}
+
+function rememberDictionaryChoice(): void {
+  const list = byId<HTMLSelectElement>("dictionary-choice");
+  try {
+    const saved = localStorage.getItem(DICTIONARY_CHOICE_KEY);
+    if (Array.from(list.options).some((option) => option.value === saved)) {
+      list.value = saved as string;
+    }
+  } catch {
+    // Keep the first choice if the saved one cannot be read.
+  }
+  list.addEventListener("change", () => {
+    try {
+      localStorage.setItem(DICTIONARY_CHOICE_KEY, list.value);
+    } catch {
+      // The choice still applies until the pane is closed.
+    }
+    if (view) {
+      void perform(() => show(view!.word));
+    }
+  });
 }
 
 function swap(word: LexiconWord): void {
@@ -134,14 +186,15 @@ function swap(word: LexiconWord): void {
       return [t("swapLost")];
     }
     const from = target.word;
-    const outcome = await replaceCapturedWord(target, word.text);
+    const placed = lexicon.inSpelling(word.text, spelling);
+    const outcome = await replaceCapturedWord(target, placed.text);
     if (outcome !== "replaced") {
       return [outcome === "changed" ? t("swapLost") : t("swapFailed", { word: from })];
     }
     renderDictionary();
     const lines = [t("swapped", { from, to: target.word })];
     if (inflected) lines.push(t("swapEnding", { word: inflected }));
-    if (word.uncertain) lines.push(t("swapSpelling"));
+    if (word.uncertain || placed.uncertain) lines.push(t("swapSpelling"));
     return lines;
   });
 }
@@ -155,7 +208,13 @@ export function renderDictionary(): void {
   if (!view) {
     return;
   }
-  const { word, matches } = view;
+  const { word, matches, nayiriUrl } = view;
+  if (nayiriUrl) {
+    const card = add(results, "section", "", "card");
+    add(card, "p", t("nayiriOpened", { word }), "context");
+    addButton(card, t("nayiriAgain"), () => openNayiriSearch(nayiriUrl), "primary");
+    return;
+  }
   if ((target || fixed) && matches.length > 0) {
     const hint = target ? t("swapHint", { word: target.word }) : t("noSwap");
     add(add(results, "section", "", "card target"), "p", hint, "hint");
@@ -170,7 +229,7 @@ export function renderDictionary(): void {
 function renderMatch(results: HTMLElement, match: LexiconMatch, open: boolean): void {
   const card = add(results, "section", "", "card entry");
   const heading = add(card, "h2", match.word);
-  const other = spelling === "classical" ? match.reformed : match.classical;
+  const other = lexiconKey(match.word) === lexiconKey(match.reformed) ? match.classical : match.reformed;
   if (lexiconKey(other) !== lexiconKey(match.word)) {
     add(heading, "small", ` ${other}`);
   }

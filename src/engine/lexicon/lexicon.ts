@@ -4,9 +4,11 @@ import { baseForms, irregularBases } from "./baseForms";
 import type { LexiconSource, RawEntry, SourceName } from "./source";
 
 export type DocumentSpelling = "classical" | "reformed";
+/** How Dictionary results are written. "document" keeps the spelling of the text. */
+export type DictionaryDisplay = "document" | "reformed" | "original";
 
 export interface LexiconWord {
-  /** In the spelling of the document. */
+  /** In the spelling chosen for display, or of the document when inserting. */
   text: string;
   note?: string;
   /** The spelling was derived by rules or is ambiguous, so it should be checked. */
@@ -59,7 +61,7 @@ export class Lexicon {
   ) {}
 
   /** All entries for a word in any form and either spelling. The best match comes first. */
-  async lookUp(text: string, spelling: DocumentSpelling): Promise<LexiconMatch[]> {
+  async lookUp(text: string, spelling: DocumentSpelling, display: DictionaryDisplay = "document"): Promise<LexiconMatch[]> {
     const key = lexiconKey(text);
     if (!key) {
       return [];
@@ -79,8 +81,8 @@ export class Lexicon {
     }
     const useful = inflected.filter(({ entry }) => hasContent(entry));
     if (exact.length + useful.length > 0) {
-      const matches = await this.describe(exact, spelling);
-      const more = (await this.describe(useful, spelling)).filter(
+      const matches = await this.describe(exact, spelling, display);
+      const more = (await this.describe(useful, spelling, display)).filter(
         (match) => !matches.some((other) => other.reformed === match.reformed)
       );
       // A base form that both sources know is usually the more common word.
@@ -88,7 +90,13 @@ export class Lexicon {
       return matches.concat(known, more.filter(({ parts }) => parts.length <= 1)).slice(0, MAX_MATCHES);
     }
     // Words that only appear in the synonym lists of others come last.
-    return this.describe(direct.length > 0 ? direct : inflected, spelling);
+    return this.describe(direct.length > 0 ? direct : inflected, spelling, display);
+  }
+
+  /** Writes a word or phrase in the spelling of the document, for inserting a synonym. */
+  inSpelling(text: string, spelling: DocumentSpelling): LexiconWord {
+    const converted = this.convertPhrase(text, spelling === "reformed" ? "toReformed" : "toClassical");
+    return converted.uncertain ? { text: converted.text, uncertain: true } : { text: converted.text };
   }
 
   private bothSpellings(key: string): string[] {
@@ -110,7 +118,7 @@ export class Lexicon {
   }
 
   /** Puts the entries of all sources for the same word together. */
-  private async describe(found: Found[], spelling: DocumentSpelling): Promise<LexiconMatch[]> {
+  private async describe(found: Found[], spelling: DocumentSpelling, display: DictionaryDisplay): Promise<LexiconMatch[]> {
     const groups = new Map<string, Found[]>();
     for (const item of found) {
       const reformed = this.reformedKey(item);
@@ -133,7 +141,7 @@ export class Lexicon {
       }
       const order = (item: Found) => this.sources.indexOf(item.source);
       items.sort((a, b) => order(a) - order(b));
-      matches.push(this.toMatch(reformed, items, spelling));
+      matches.push(this.toMatch(reformed, items, spelling, display));
     }
     return matches;
   }
@@ -144,7 +152,7 @@ export class Lexicon {
     return source.name === "wiktionary" && needsReview ? key : lexiconKey(suggestion);
   }
 
-  private toMatch(reformed: string, items: Found[], spelling: DocumentSpelling): LexiconMatch {
+  private toMatch(reformed: string, items: Found[], spelling: DocumentSpelling, display: DictionaryDisplay): LexiconMatch {
     const titleOf = (item: Found) => item.entry[0] || item.key;
     const wiktionary = items.filter(({ source }) => source.name === "wiktionary")[0];
     const hyspell = items.filter(({ source }) => source.name === "hyspell")[0];
@@ -153,18 +161,21 @@ export class Lexicon {
     const converted = this.converter.convertWord(reformedTitle, "toClassical");
     const listed = wiktionary && converted.needsReview ? wiktionary.entry[1] : 0;
     const classicalTitle = hyspell ? titleOf(hyspell) : listed || converted.suggestion;
+    const shown: DocumentSpelling | null =
+      display === "original" ? null : display === "reformed" ? "reformed" : spelling;
     return {
-      word: spelling === "classical" ? classicalTitle : reformedTitle,
+      word: shown === null ? (hyspell ? classicalTitle : reformedTitle) : shown === "classical" ? classicalTitle : reformedTitle,
       reformed: reformedTitle,
       classical: classicalTitle,
       parts: items.map((item) => {
-        const respell = (word: string) => this.respell(word, item.source.name, spelling);
+        const respell = (word: string) => (shown === null ? this.originalWord(word) : this.respell(word, item.source.name, shown));
         return {
           source: item.source.name,
           title: titleOf(item),
           sections: item.entry[2].map(([pos, definitions, synonyms]) => ({
             pos,
-            definitions,
+            definitions:
+              display === "reformed" ? definitions.map((text) => this.convertPhrase(text, "toReformed").text) : definitions,
             synonyms: synonyms.map((group) => group.map(respell)),
           })),
           related: (item.entry[3] ?? []).map(respell),
@@ -173,14 +184,28 @@ export class Lexicon {
     };
   }
 
-  /** Writes a word or phrase of a source in the spelling of the document. */
-  private respell(item: string, source: SourceName, spelling: DocumentSpelling): LexiconWord {
+  /** The synonym or related word as the source wrote it. */
+  private originalWord(item: string): LexiconWord {
     const [text, note] = item.split("|");
+    return note ? { text, note } : { text };
+  }
+
+  /** Writes a word or phrase of a source in the requested spelling. */
+  private respell(item: string, source: SourceName, spelling: DocumentSpelling): LexiconWord {
+    const original = this.originalWord(item);
     const written: DocumentSpelling = source === "hyspell" ? "classical" : "reformed";
     if (written === spelling) {
-      return note ? { text, note } : { text };
+      return original;
     }
-    const direction: ConversionDirection = spelling === "reformed" ? "toReformed" : "toClassical";
+    const converted = this.convertPhrase(original.text, spelling === "reformed" ? "toReformed" : "toClassical");
+    const word: LexiconWord = { text: converted.text };
+    if (original.note) word.note = original.note;
+    if (converted.uncertain) word.uncertain = true;
+    return word;
+  }
+
+  /** Converts every Armenian word in a phrase, and keeps the punctuation around them. */
+  private convertPhrase(text: string, direction: ConversionDirection): { text: string; uncertain: boolean } {
     let result = "";
     let at = 0;
     let uncertain = false;
@@ -190,9 +215,6 @@ export class Lexicon {
       result += text.slice(at, span.start) + candidate.suggestion;
       at = span.end;
     }
-    const word: LexiconWord = { text: result + text.slice(at) };
-    if (note) word.note = note;
-    if (uncertain) word.uncertain = true;
-    return word;
+    return { text: result + text.slice(at), uncertain };
   }
 }

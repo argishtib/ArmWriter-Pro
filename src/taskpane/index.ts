@@ -31,7 +31,7 @@ import {
 } from "../word/document";
 import { fetchLexiconJson, LexiconSource, type SourceName } from "../engine/lexicon/source";
 import { Lexicon } from "../engine/lexicon/lexicon";
-import { bindDictionary, lookUpInDocument, renderDictionary } from "./dictionary";
+import { bindDictionary, lookUpInDocument, refreshDictionary, renderDictionary } from "./dictionary";
 import { byId, onClick } from "./dom";
 import { bindSpelling, checkSpelling, closeSpelling, renderPersonalWords, renderSpelling, setPairWords } from "./spelling";
 import { bindVoice, setVoiceConverter } from "./voice";
@@ -89,6 +89,14 @@ const ACTION_BUTTONS = [
 
 const TABS = ["orthography", "spelling", "hyphenation", "dictionary", "voice"] as const;
 
+const TAB_LABELS: Record<(typeof TABS)[number], TextKey> = {
+  orthography: "tabOrthography",
+  spelling: "tabSpelling",
+  hyphenation: "tabHyphenation",
+  dictionary: "tabDictionary",
+  voice: "tabVoice",
+};
+
 const ACTIONS: Record<string, () => Promise<void>> = {
   "convert-new": () => onTab("orthography", () => convert("toReformed")),
   "convert-old": () => onTab("orthography", () => convert("toClassical")),
@@ -143,6 +151,10 @@ function bindUi(): void {
   byId("spell-variant").addEventListener("change", saveSpellPrefs);
   byId("spell-names").addEventListener("change", saveSpellPrefs);
   byId("spell-underline").addEventListener("change", saveSpellPrefs);
+  byId("dict-new-orthography").addEventListener("change", () => {
+    saveSpellPrefs();
+    refreshDictionary();
+  });
   onClick("cancel", () => {
     cancelRequested = true;
     byId<HTMLButtonElement>("cancel").disabled = true;
@@ -166,6 +178,7 @@ function bindUi(): void {
     setLanguage(byId<HTMLSelectElement>("language").value as Language);
     translatePage();
     labelSettings();
+    labelTabs();
     renderCustomList();
     renderReview();
     renderDictionary();
@@ -216,13 +229,24 @@ function labelSettings(): void {
   byId("settings").setAttribute("title", label);
 }
 
+function labelTabs(): void {
+  for (const tab of TABS) {
+    const label = t(TAB_LABELS[tab]);
+    const button = byId(`tab-${tab}`);
+    button.setAttribute("aria-label", label);
+    button.setAttribute("title", label);
+  }
+}
+
 function loadSpellPrefs(): void {
   labelSettings();
+  labelTabs();
   try {
     const saved = JSON.parse(localStorage.getItem(SPELL_PREFS_KEY) || "null") as {
       variant?: string;
       skipNames?: boolean;
       underline?: boolean;
+      dictionaryNewOrthography?: boolean;
     } | null;
     if (!saved) {
       return;
@@ -236,6 +260,9 @@ function loadSpellPrefs(): void {
     if (typeof saved.underline === "boolean") {
       byId<HTMLInputElement>("spell-underline").checked = saved.underline;
     }
+    if (typeof saved.dictionaryNewOrthography === "boolean") {
+      byId<HTMLInputElement>("dict-new-orthography").checked = saved.dictionaryNewOrthography;
+    }
   } catch {
     // Keep the defaults in the page if the saved settings cannot be read.
   }
@@ -248,6 +275,7 @@ function saveSpellPrefs(): void {
       variant: byId<HTMLSelectElement>("spell-variant").value,
       skipNames: byId<HTMLInputElement>("spell-names").checked,
       underline: byId<HTMLInputElement>("spell-underline").checked,
+      dictionaryNewOrthography: byId<HTMLInputElement>("dict-new-orthography").checked,
     })
   );
 }

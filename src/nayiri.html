@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Nayiri.com</title>
+  </head>
+  <body>
+    <p>Opening Nayiri.com…</p>
+    <script>
+      (function () {
+        var match = /(?:\?|&)to=([^&]*)/.exec(location.search);
+        var to = match ? decodeURIComponent(match[1]) : "";
+        if (/^http:\/\/www\.nayiri\.com\/imagedDictionaryBrowser\.jsp\?dictionaryId=\d+&query=/.test(to)) {
+          location.replace(to);
+        }
+      })();
+    </script>
+  </body>
+</html>

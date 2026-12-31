@@ -35,7 +35,7 @@ Every tool works on the selected text, or on the whole document if nothing is se
 | **Orthography Switch** | Converts between the old (classical) and new (reformed) spelling. Asks about words with several possible spellings. |
 | **Spell Checker** | Finds misspelled words in either spelling and suggests corrections. Has your own dictionary. |
 | **Hyphenation** | Lets Word break Armenian words at the end of a line, with hidden hyphens. |
-| **Dictionary** | Shows meanings and synonyms, and can put a synonym in your document. |
+| **Dictionary** | Looks up a word in HySpell or in a Nayiri.com dictionary, and can put a HySpell synonym in your document. HySpell results are in the new orthography unless you turn that off in Settings. |
 | **Read Aloud** | Speaks the selected Armenian text, or the whole document, with a local Windows voice, at a slow, normal or fast speed. Reads numbers, dates and common abbreviations as words. Needs the Windows installer. |
 
 <img src="site/images/spell-checker.png" width="260" alt="The Spell Checker tab"> <img src="site/images/dictionary.png" width="260" alt="The Dictionary tab">
@@ -63,11 +63,12 @@ Limits in older versions:
 
 ## Good to know
 
-- **Privacy:** your text stays on your computer. The program and dictionaries are loaded from GitHub. Looking up a word reads one file of several hundred words, so GitHub does not see the word. Only clicking a Nayiri.com link sends that one word to Nayiri.com. Read Aloud also stays on the computer: the Windows installer adds a local Armenian voice, and the text is not sent to a speech service.
+- **Privacy:** your text stays on your computer. The program and dictionaries are loaded from GitHub. Looking up a word in HySpell reads one file of several hundred words, so GitHub does not see the word. Searching a Nayiri.com dictionary sends that one word to Nayiri.com. Read Aloud also stays on the computer: the Windows installer adds a local Armenian voice, and the text is not sent to a speech service.
 - **Read Aloud:** the voice comes with the next Windows installer, after 2.0.1. Word 2016 and later, including LTS and volume-license builds, can use it. Mac and Word on the web do not include the voice in this version. The text reaches the voice through the clipboard, so Read, Speak and Stop replace what you copied before. The text stays on the clipboard until you press **Stop** or copy something else, and Windows clipboard history (Win+V), if it is on, can keep a copy. A long document may need a second click on **Read**.
 - **Spell checker:** it looks at single words. It does not check grammar or notice a typing error that is another real word.
 - **Underlines:** the pane can also underline misspelled words in the document where Word supports it. The Word version used for testing refused this function, so underlines are untested. The list in the pane works everywhere.
 - **Track Changes:** spelling changes are tracked. Tracking is paused while hyphens are added or removed and while text is marked as Armenian, because the words do not change.
+- **Dictionary:** choose HySpell or a Nayiri.com dictionary on the Dictionary tab. Aghayan is the default. A Nayiri search opens that dictionary’s own page on Nayiri.com. **Show dictionary results in New Orthography** in Settings applies to HySpell. Turn it off to see the original HySpell text.
 - **Synonyms** are inserted in their base form and in the spelling of the document.
 - **Your word lists** are stored on the computer you use.
 

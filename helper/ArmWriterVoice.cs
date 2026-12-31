@@ -1,15 +1,15 @@
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
-using System.Media;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-/// Reads the Armenian text that the ArmWriter Pro pane put on the clipboard.
+/// Reads the Armenian text that the ArmWriter Pro pane put on the clipboard, or writes what the user dictates.
 /// It accepts only the fixed commands below. Compiled with the .NET Framework compiler, so C# 5 only.
-internal static class ArmWriterVoice
+internal static partial class ArmWriterVoice
 {
     private const string Protocol = "armwriter-voice:";
     private const string Model = "hy_AM-gor-medium.onnx";
@@ -17,7 +17,9 @@ internal static class ArmWriterVoice
     private const int PassagesAhead = 2;
     private const int PollMilliseconds = 50;
 
-    private static readonly string[] Commands = { "speak", "speak-slow", "speak-fast", "stop" };
+    private const int LongestPause = 30 * 60 * 1000;
+
+    private static readonly string[] Commands = { "speak", "speak-slow", "speak-fast", "stop", "dictate" };
 
     [STAThread]
     private static int Main(string[] args)
@@ -40,7 +42,9 @@ internal static class ArmWriterVoice
             {
                 return 1;
             }
-            return command == "stop" ? Stop() : Speak();
+            int result = command == "stop" ? Stop() : Answer();
+            ShowProblem();
+            return result;
         }
         catch (Exception error)
         {
@@ -84,9 +88,12 @@ internal static class ArmWriterVoice
     }
 
     /* Requests. The pane puts each request on the clipboard: a line such as armwriter-voice:speak#123 and
-       the passages, or only armwriter-voice:stop. An antivirus program can hold back every start of this
-       program for many seconds. So a reading that is already going on watches the clipboard itself, and a
-       start that comes late finds that its request was stopped or read already. */
+       the passages, or only armwriter-voice:stop or armwriter-voice:pause. After a pause it puts the same
+       request there again. The first line can also name a voice, as in armwriter-voice:speak#123#deeper.
+       A dictation is only a line with the language for messages, such as armwriter-voice:dictate#123#hy.
+       An antivirus program can hold back every start of this program for many seconds. So a reading or
+       dictation that is already going on watches the clipboard itself, and a start that comes late finds
+       that its request was stopped or answered already. */
 
     private const string StopEventName = "Local\\ArmWriterVoice.Stop";
     private const string SpeakingName = "Local\\ArmWriterVoice.Speaking";
@@ -96,11 +103,17 @@ internal static class ArmWriterVoice
         internal string Command;
         internal string Id;
         internal string[] Passages;
+        /// The only Armenian voice, played faster or slower. Piper gets the opposite tempo, so only the pitch changes.
+        internal double Pitch;
+        /// Dictation only.
+        internal string Language;
     }
 
     private static EventWaitHandle stopEvent;
     private static uint seenClipboard;
     private static bool interrupted;
+    private static bool paused;
+    private static int pausedSince;
     private static Request next;
 
     /// The stop link starts this program. The pane needs it only if it cannot write to the clipboard.
@@ -118,7 +131,7 @@ internal static class ArmWriterVoice
         return 0;
     }
 
-    private static int Speak()
+    private static int Answer()
     {
         bool stopped;
         Request request = WaitForRequest(out stopped);
@@ -126,7 +139,7 @@ internal static class ArmWriterVoice
         {
             if (!stopped)
             {
-                WriteLog("There was no text to read on the clipboard.");
+                WriteLog("There was no request on the clipboard.");
             }
             Trace(stopped ? "already stopped" : "no request");
             return stopped ? 0 : 1;
@@ -161,11 +174,12 @@ internal static class ArmWriterVoice
                     while (request != null)
                     {
                         interrupted = false;
+                        paused = false;
                         seenClipboard = 0;
                         next = null;
                         SetLastRead(request.Id + " reading");
                         Trace("request " + request.Id);
-                        passed = Read(request);
+                        passed = request.Command == "dictate" ? Dictate(request) : Read(request);
                         SetLastRead(request.Id + " done");
                         request = next;
                     }
@@ -203,6 +217,11 @@ internal static class ArmWriterVoice
             interrupted = true;
             return true;
         }
+        if (paused && Environment.TickCount - pausedSince > LongestPause)
+        {
+            interrupted = true;
+            return true;
+        }
         uint sequence = GetClipboardSequenceNumber();
         if (sequence != 0 && sequence == seenClipboard)
         {
@@ -221,11 +240,32 @@ internal static class ArmWriterVoice
             ClearClipboard();
             return true;
         }
+        if (IsPauseRequest(text))
+        {
+            paused = true;
+            pausedSince = Environment.TickCount;
+            Trace("paused");
+            return false;
+        }
         Request found = ParseRequest(text);
-        if (found != null && found.Id != current.Id)
+        if (found != null && found.Command == "dictate" && current.Command == "dictate")
+        {
+            // Start was pressed again. The dictation goes on, and the new start finds that this one answers it.
+            if (found.Id != current.Id)
+            {
+                current.Id = found.Id;
+                SetLastRead(current.Id + " reading");
+            }
+        }
+        else if (found != null && found.Id != current.Id)
         {
             interrupted = true;
             next = found;
+        }
+        else if (found != null && paused)
+        {
+            paused = false;
+            Trace("continued");
         }
         return interrupted;
     }
@@ -235,20 +275,60 @@ internal static class ArmWriterVoice
         return text.Length < 60 && ParseVoiceProtocol(text) == "stop";
     }
 
+    private static bool IsPauseRequest(string text)
+    {
+        return text.Length < 60 && string.Equals(text.Trim(), Protocol + "pause", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// Returns 0 for an unknown voice.
+    private static double PitchOf(string voice)
+    {
+        switch (voice)
+        {
+            case "":
+                return 1;
+            case "deeper":
+                return 0.88;
+            case "higher":
+                return 1.13;
+            case "highest":
+                return 1.25;
+            default:
+                return 0;
+        }
+    }
+
     private static Request ParseRequest(string text)
     {
         string[] parts = text.Replace("\r\n", "\n").Split(new[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
-        int mark = parts.Length > 1 ? parts[0].IndexOf('#') : -1;
-        if (mark < 0 || !HasArmenian(text))
+        string[] line = parts.Length > 0 ? parts[0].Trim().Split('#') : new string[0];
+        if (line.Length < 2 || line.Length > 3)
         {
             return null;
         }
+        string option = line.Length == 3 ? line[2] : "";
         Request request = new Request();
-        request.Command = ParseVoiceProtocol(parts[0].Substring(0, mark));
-        request.Id = parts[0].Substring(mark + 1).Trim();
+        request.Command = ParseVoiceProtocol(line[0]);
+        request.Id = line[1];
         if (request.Command == null || request.Command == "stop" || request.Id.Length == 0 || request.Id.Length > 20)
         {
             return null;
+        }
+        if (request.Command == "dictate")
+        {
+            request.Language = option;
+            if (parts.Length > 1 || (option != "en" && option != "hy"))
+            {
+                return null;
+            }
+        }
+        else
+        {
+            request.Pitch = PitchOf(option);
+            if (parts.Length < 2 || request.Pitch == 0 || !HasArmenian(text))
+            {
+                return null;
+            }
         }
         foreach (char ch in request.Id)
         {
@@ -304,7 +384,8 @@ internal static class ArmWriterVoice
         Directory.CreateDirectory(audio);
         try
         {
-            using (Synthesizer piper = new Synthesizer(root, request.Command))
+            using (Synthesizer piper = new Synthesizer(root, request))
+            using (Speaker speaker = new Speaker(request))
             {
                 int sent = 0;
                 for (int i = 0; i < passages.Length; i++)
@@ -330,7 +411,7 @@ internal static class ArmWriterVoice
                     }
                     string wav = Path.Combine(audio, i + ".wav");
                     Trace("play " + i);
-                    if (!Play(wav, request))
+                    if (!speaker.Play(wav))
                     {
                         Trace("stopped during playback");
                         return true;
@@ -347,44 +428,137 @@ internal static class ArmWriterVoice
         }
     }
 
-    /// Plays one file. Returns false if a newer command ended it.
-    private static bool Play(string wav, Request request)
+    /// Plays the files one after another on the default sound device. SoundPlayer cannot pause, so this uses waveOut.
+    private sealed class Speaker : IDisposable
     {
-        using (SoundPlayer player = new SoundPlayer(wav))
-        using (ManualResetEvent done = new ManualResetEvent(false))
+        private const int HeaderSize = 44;
+        private const int Done = 1;
+        private readonly Request request;
+        private IntPtr device;
+
+        internal Speaker(Request request)
         {
-            Exception failure = null;
-            Thread thread = new Thread(delegate()
-            {
-                try
-                {
-                    player.PlaySync();
-                }
-                catch (Exception error)
-                {
-                    failure = error;
-                }
-                done.Set();
-            });
-            thread.IsBackground = true;
-            thread.Start();
-            bool finished = true;
-            while (!done.WaitOne(PollMilliseconds))
-            {
-                if (Interrupted(request))
-                {
-                    finished = false;
-                    player.Stop();
-                    break;
-                }
-            }
-            thread.Join(1000);
-            if (failure != null)
-            {
-                throw new InvalidOperationException("The sound could not be played.", failure);
-            }
-            return finished && !Interrupted(request);
+            this.request = request;
         }
+
+        /// Returns false if the user ended the reading.
+        internal bool Play(string wav)
+        {
+            byte[] file = File.ReadAllBytes(wav);
+            if (device == IntPtr.Zero)
+            {
+                Open(BitConverter.ToInt32(file, 24));
+            }
+            int size = Marshal.SizeOf(typeof(WaveHeader));
+            int flags = (int)Marshal.OffsetOf(typeof(WaveHeader), "Flags");
+            WaveHeader header = new WaveHeader();
+            header.Length = (uint)(file.Length - HeaderSize);
+            header.Data = Marshal.AllocHGlobal(file.Length);
+            IntPtr block = Marshal.AllocHGlobal(size);
+            try
+            {
+                Marshal.Copy(file, HeaderSize, header.Data, file.Length - HeaderSize);
+                Marshal.StructureToPtr(header, block, false);
+                Check(waveOutPrepareHeader(device, block, size));
+                bool silent = paused;
+                if (silent)
+                {
+                    waveOutPause(device);
+                }
+                Check(waveOutWrite(device, block, size));
+                while ((Marshal.ReadInt32(block, flags) & Done) == 0)
+                {
+                    if (Interrupted(request))
+                    {
+                        break;
+                    }
+                    if (silent != paused)
+                    {
+                        silent = paused;
+                        Check(silent ? waveOutPause(device) : waveOutRestart(device));
+                    }
+                    Thread.Sleep(15);
+                }
+                return !Interrupted(request);
+            }
+            finally
+            {
+                waveOutReset(device);
+                waveOutUnprepareHeader(device, block, size);
+                Marshal.FreeHGlobal(block);
+                Marshal.FreeHGlobal(header.Data);
+            }
+        }
+
+        private void Open(int rate)
+        {
+            WaveFormat format = new WaveFormat();
+            format.Tag = 1;
+            format.Channels = 1;
+            format.Rate = (uint)(rate * request.Pitch);
+            format.BytesPerSecond = format.Rate * 2;
+            format.BlockAlign = 2;
+            format.Bits = 16;
+            Check(waveOutOpen(out device, new IntPtr(-1), ref format, IntPtr.Zero, IntPtr.Zero, 0));
+        }
+
+        private static void Check(int error)
+        {
+            if (error != 0)
+            {
+                throw new InvalidOperationException("The sound could not be played (waveOut error " + error + ").");
+            }
+        }
+
+        public void Dispose()
+        {
+            if (device != IntPtr.Zero)
+            {
+                waveOutClose(device);
+            }
+        }
+
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        private struct WaveFormat
+        {
+            internal ushort Tag;
+            internal ushort Channels;
+            internal uint Rate;
+            internal uint BytesPerSecond;
+            internal ushort BlockAlign;
+            internal ushort Bits;
+            internal ushort Extra;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct WaveHeader
+        {
+            internal IntPtr Data;
+            internal uint Length;
+            internal uint Recorded;
+            internal IntPtr User;
+            internal uint Flags;
+            internal uint Loops;
+            internal IntPtr Next;
+            internal IntPtr Reserved;
+        }
+
+        [DllImport("winmm.dll")]
+        private static extern int waveOutOpen(out IntPtr device, IntPtr id, ref WaveFormat format, IntPtr callback, IntPtr instance, uint flags);
+        [DllImport("winmm.dll")]
+        private static extern int waveOutPrepareHeader(IntPtr device, IntPtr header, int size);
+        [DllImport("winmm.dll")]
+        private static extern int waveOutUnprepareHeader(IntPtr device, IntPtr header, int size);
+        [DllImport("winmm.dll")]
+        private static extern int waveOutWrite(IntPtr device, IntPtr header, int size);
+        [DllImport("winmm.dll")]
+        private static extern int waveOutPause(IntPtr device);
+        [DllImport("winmm.dll")]
+        private static extern int waveOutRestart(IntPtr device);
+        [DllImport("winmm.dll")]
+        private static extern int waveOutReset(IntPtr device);
+        [DllImport("winmm.dll")]
+        private static extern int waveOutClose(IntPtr device);
     }
 
     /// One Piper process for the whole reading, so the voice is loaded once.
@@ -395,7 +569,7 @@ internal static class ArmWriterVoice
         private volatile int finished;
         private volatile bool ended;
 
-        internal Synthesizer(string root, string command)
+        internal Synthesizer(string root, Request request)
         {
             // Piper cannot open paths with letters outside the Windows code page, such as an Armenian
             // user name. So it runs in the voice folder and gets relative paths only.
@@ -403,7 +577,7 @@ internal static class ArmWriterVoice
             start.FileName = Path.Combine(root, "piper", "piper.exe");
             start.WorkingDirectory = root;
             start.Arguments = "--model " + Model + " --espeak_data piper/espeak-ng-data --output_dir " + AudioFolder +
-                " --json-input --quiet " + Tempo(command);
+                " --json-input --quiet " + Tempo(request);
             start.UseShellExecute = false;
             start.CreateNoWindow = true;
             start.RedirectStandardInput = true;
@@ -481,17 +655,22 @@ internal static class ArmWriterVoice
             }
         }
 
-        private static string Tempo(string command)
+        private static string Tempo(Request request)
         {
-            switch (command)
+            double length = 1;
+            double silence = 0.35;
+            if (request.Command == "speak-slow")
             {
-                case "speak-slow":
-                    return "--length_scale 1.25 --sentence_silence 0.5";
-                case "speak-fast":
-                    return "--length_scale 0.8 --sentence_silence 0.25";
-                default:
-                    return "--length_scale 1.0 --sentence_silence 0.35";
+                length = 1.25;
+                silence = 0.5;
             }
+            else if (request.Command == "speak-fast")
+            {
+                length = 0.8;
+                silence = 0.25;
+            }
+            return string.Format(CultureInfo.InvariantCulture, "--length_scale {0:0.###} --sentence_silence {1:0.###}",
+                length * request.Pitch, silence * request.Pitch);
         }
 
         private static string Quote(string text)
@@ -523,11 +702,15 @@ internal static class ArmWriterVoice
     private static Request WaitForRequest(out bool stopped)
     {
         stopped = false;
-        for (int i = 0; i < 20; i++)
+        int since = Environment.TickCount;
+        bool held = false;
+        while (Environment.TickCount - since < (held ? LongestPause : 1000))
         {
             string text = ReadClipboard();
             if (text != null)
             {
+                // Paused before this program could start. Continue puts the request back.
+                held = held || IsPauseRequest(text);
                 stopped = IsStopRequest(text);
                 Request request = stopped ? null : ParseRequest(text);
                 if (stopped || request != null)
@@ -621,7 +804,7 @@ internal static class ArmWriterVoice
     }
 
     /// Timing lines for scripts/test-helper.mjs. They never contain the text.
-    private static void Trace(string message)
+    internal static void Trace(string message)
     {
         if (Environment.GetEnvironmentVariable("ARMWRITER_VOICE_TRACE") == "1")
         {
@@ -629,7 +812,7 @@ internal static class ArmWriterVoice
         }
     }
 
-    private static void WriteLog(string message)
+    internal static void WriteLog(string message)
     {
         try
         {

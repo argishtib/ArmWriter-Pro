@@ -3,7 +3,7 @@
 //
 //   npm run voice
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildHelper } from "./build-helper.mjs";
@@ -31,6 +31,26 @@ export const VOICE_FILES = [
   },
 ];
 
+const dictationModel =
+  "https://huggingface.co/Vana-Labs/stt-fastconformer-armenian/resolve/ec92cef52199c3874681321b13853e8fe602d23f/";
+
+/** NVIDIA's Armenian speech recognition (CC BY 4.0). Setup downloads it only if the user wants dictation. */
+export const DICTATION_FILES = [
+  { name: "vocab.txt", sha256: "221b1dd978a2d8f4fe8a8e185e400c09f98d71c887de9099cb2f1154d321416b" },
+  {
+    name: "nemo80.onnx",
+    sha256: "7ab6b0d1f57832e56f59aa7cab4289de50df7f8d5296cdfd281d9c9b7b8d73e0",
+    published: "39e202e9b0d8ebafa2ccb723b5d7e054a6a5326c356a60b19587ec8125f96a42",
+    // The file says that it needs format 10, but uses nothing newer than format 8, the newest one that the
+    // ONNX Runtime of Piper reads. Only this number is changed.
+    change: (content) => {
+      content[1] = 8;
+    },
+  },
+  { name: "encoder-model.int8.onnx", sha256: "0e562209a6ff4c0d04c761cc957f81e66f1ee95e1c4f1dbbe0285f696e5290d8" },
+  { name: "decoder_joint-model.int8.onnx", sha256: "a1e80fa555db080211eb16a8294e341860946fe737a1d3b21521161aab6f89d4" },
+];
+
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
 
 async function download(url) {
@@ -43,6 +63,31 @@ async function download(url) {
 
 function defineName(file) {
   return file.replace(/[^A-Za-z0-9]/g, "_");
+}
+
+/** Downloads the dictation model, unless the right files are there already. */
+export async function buildDictation() {
+  const folder = join(output, "dictation");
+  mkdirSync(folder, { recursive: true });
+  const published = [];
+  for (const { name, sha256: original, published: hash = original, change } of DICTATION_FILES) {
+    const path = join(folder, name);
+    let content = existsSync(path) ? readFileSync(path) : Buffer.alloc(0);
+    if (sha256(content) !== hash) {
+      content = await download(dictationModel + name);
+      if (sha256(content) !== original) {
+        throw new Error(`${name} does not match the pinned SHA-256.`);
+      }
+      change?.(content);
+      if (sha256(content) !== hash) {
+        throw new Error(`${name} is not the expected file after the change.`);
+      }
+      writeFileSync(path, content);
+    }
+    published.push({ name, sha256: hash, size: content.length });
+    console.log(`installer/output/voice/dictation/${name}`);
+  }
+  return published;
 }
 
 export async function buildVoice() {

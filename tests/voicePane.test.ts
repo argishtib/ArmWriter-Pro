@@ -108,6 +108,41 @@ describe("read aloud in the pane", () => {
     expect(launched()).toEqual(["armwriter-voice:stop"]);
   });
 
+  it("pauses and continues the same reading, without starting the helper again", async () => {
+    const button = document.getElementById("pause-reading") as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    await readAloud();
+    button.click();
+    expect(button.textContent).toBe("Continue");
+    button.click();
+    expect(button.textContent).toBe("Pause");
+    expect(copied[1]).toBe("armwriter-voice:pause");
+    expect(copied[2]).toBe(copied[0]);
+    expect(launched()).toEqual(["armwriter-voice:speak"]);
+    stopReading();
+    expect(button.disabled).toBe(true);
+  });
+
+  it("starts a new reading normally after a pause", async () => {
+    await readAloud();
+    document.getElementById("pause-reading")!.click();
+    speakWord("տուն");
+    await vi.waitFor(() => expect(copied).toHaveLength(3));
+    expect(document.getElementById("pause-reading")!.textContent).toBe("Pause");
+  });
+
+  it("uses the chosen voice and remembers it", async () => {
+    const voice = document.getElementById("voice-type") as HTMLSelectElement;
+    voice.value = "deeper";
+    voice.dispatchEvent(new Event("change"));
+    await readAloud();
+    expect(copied[0]).toMatch(/^armwriter-voice:speak#\d+#deeper\n\n/);
+    expect(launched()).toEqual(["armwriter-voice:speak"]);
+    document.body.innerHTML = body;
+    bindVoice(perform, () => undefined);
+    expect((document.getElementById("voice-type") as HTMLSelectElement).value).toBe("deeper");
+  });
+
   it("gives every Read a new number", async () => {
     await readAloud();
     await readAloud();

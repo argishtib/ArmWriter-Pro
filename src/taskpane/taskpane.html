@@ -35,11 +35,36 @@
     </section>
 
     <div id="tabs" class="tabs" role="tablist">
-      <button id="tab-orthography" role="tab" aria-controls="panel-orthography" aria-selected="true" data-text="tabOrthography">Orthography Switch</button>
-      <button id="tab-spelling" role="tab" aria-controls="panel-spelling" aria-selected="false" data-text="tabSpelling">Spell Checker</button>
-      <button id="tab-hyphenation" role="tab" aria-controls="panel-hyphenation" aria-selected="false" data-text="tabHyphenation">Hyphenation</button>
-      <button id="tab-dictionary" role="tab" aria-controls="panel-dictionary" aria-selected="false" data-text="tabDictionary">Dictionary</button>
-      <button id="tab-voice" role="tab" aria-controls="panel-voice" aria-selected="false" data-text="tabVoice">Read Aloud</button>
+      <button id="tab-orthography" role="tab" aria-controls="panel-orthography" aria-selected="true" aria-label="Orthography Switch" title="Orthography Switch">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/>
+        </svg>
+        <span class="tab-label" data-text="tabOrthography">Orthography Switch</span>
+      </button>
+      <button id="tab-spelling" role="tab" aria-controls="panel-spelling" aria-selected="false" aria-label="Spell Checker" title="Spell Checker">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+        </svg>
+        <span class="tab-label" data-text="tabSpelling">Spell Checker</span>
+      </button>
+      <button id="tab-hyphenation" role="tab" aria-controls="panel-hyphenation" aria-selected="false" aria-label="Hyphenation" title="Hyphenation">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <text x="12" y="18" text-anchor="middle" fill="currentColor" font-size="18" font-family="Segoe UI, Noto Sans Armenian, sans-serif" font-weight="700">ա-</text>
+        </svg>
+        <span class="tab-label" data-text="tabHyphenation">Hyphenation</span>
+      </button>
+      <button id="tab-dictionary" role="tab" aria-controls="panel-dictionary" aria-selected="false" aria-label="Dictionary" title="Dictionary">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/>
+        </svg>
+        <span class="tab-label" data-text="tabDictionary">Dictionary</span>
+      </button>
+      <button id="tab-voice" role="tab" aria-controls="panel-voice" aria-selected="false" aria-label="Read Aloud" title="Read Aloud">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+        <span class="tab-label" data-text="tabVoice">Read Aloud</span>
+      </button>
     </div>
 
     <div id="panel-voice" role="tabpanel" aria-labelledby="tab-voice" hidden>
@@ -55,8 +80,18 @@
             <option value="fast" data-text="speedFast">Fast</option>
           </select>
         </label>
+        <label class="field">
+          <span data-text="voiceType">Voice</span>
+          <select id="voice-type">
+            <option value="standard" data-text="voiceStandard" selected>Standard</option>
+            <option value="deeper" data-text="voiceDeeper">Deeper</option>
+            <option value="higher" data-text="voiceHigher">Higher</option>
+            <option value="highest" data-text="voiceHighest">Much higher</option>
+          </select>
+        </label>
         <div class="row wrap">
           <button id="read-aloud" class="primary" data-text="readAloud">Read</button>
+          <button id="pause-reading" data-text="pauseReading" disabled>Pause</button>
           <button id="stop-reading" data-text="stopReading">Stop</button>
         </div>
         <p class="hint" data-text="voiceClipboardHint"></p>
@@ -65,6 +100,18 @@
 
     <div id="panel-dictionary" role="tabpanel" aria-labelledby="tab-dictionary" hidden>
       <section class="card">
+        <label class="field">
+          <span data-text="dictionaryChoice">Dictionary</span>
+          <select id="dictionary-choice">
+            <option value="nayiri-24" data-text="dictAghayan" selected>Nayiri - Aghayan (Eastern Armenian)</option>
+            <option value="nayiri-6" data-text="dictMalkhasiants">Nayiri - Malkhasiants (Western Armenian)</option>
+            <option value="nayiri-29" data-text="dictAcademy">Nayiri - Academy dictionary (Eastern Armenian)</option>
+            <option value="nayiri-8" data-text="dictDonigian">Nayiri - Donigian (Western Armenian)</option>
+            <option value="nayiri-25" data-text="dictSukiasyan1967">Nayiri - Sukiasyan synonyms 1967 (Eastern Armenian)</option>
+            <option value="nayiri-47" data-text="dictSukiasyan2009">Nayiri - Sukiasyan synonyms 2009 (Eastern Armenian)</option>
+            <option value="hyspell" data-text="dictHyspell">HySpell - Small dictionary (Western Armenian)</option>
+          </select>
+        </label>
         <button id="look-up" class="primary" data-text="lookUp">Look up the word in the document</button>
         <label id="search-label" class="field" for="search-input" data-text="searchLabel">Or type a word</label>
         <div class="row search">
@@ -217,6 +264,7 @@
         </label>
         <label class="check"><input id="spell-names" type="checkbox" checked /> <span data-text="skipNames"></span></label>
         <label class="check" id="underline-row"><input id="spell-underline" type="checkbox" checked /> <span data-text="underline"></span></label>
+        <label class="check"><input id="dict-new-orthography" type="checkbox" checked /> <span data-text="dictNewOrthography"></span></label>
         <div class="row wrap">
           <button id="settings-done" class="primary" data-text="done">Done</button>
         </div>

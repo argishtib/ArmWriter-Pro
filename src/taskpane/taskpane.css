@@ -172,20 +172,43 @@ button:focus, input:focus, select:focus, textarea:focus {
 
 /* Tabs and dictionary */
 
-.tabs { display: flex; flex-wrap: wrap; background: #f3e7d4; padding: 0 12px; border-bottom: 1px solid #e2d5c3; }
+.tabs { display: flex; flex-wrap: nowrap; background: #f3e7d4; padding: 0 12px; border-bottom: 1px solid #e2d5c3; }
 
 .tabs button {
-  /* Internet Explorer adds the padding to a flex-basis of 50%, but not to the width. */
+  /* Internet Explorer adds the padding to a flex-basis of 20%, but not to the width. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
   flex: 0 0 auto;
   box-sizing: border-box;
-  width: 50%;
+  width: 20%;
+  padding: 10px 4px;
   border: 0;
   border-bottom: 3px solid transparent;
   border-radius: 0;
   background: transparent;
+  color: #6d5d4e;
 }
 
-.tabs button[aria-selected="true"] { border-bottom-color: #7a1f2b; font-weight: 600; }
+.tabs button svg { display: block; width: 22px; height: 22px; }
+
+.tabs button:hover { background: #eadcc8; }
+
+.tabs button[aria-selected="true"] { border-bottom-color: #7a1f2b; color: #7a1f2b; }
+
+.tab-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+#look-up { margin-top: 12px; }
 
 .search { margin-top: 0; }
 

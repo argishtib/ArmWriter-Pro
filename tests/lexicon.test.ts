@@ -163,6 +163,20 @@ describe("lookup", () => {
     expect(definitions(classical)).toEqual(definitions(reformed));
   });
 
+  it("shows HySpell definitions in New Orthography or as printed", async () => {
+    const definitions = (match: LexiconMatch) =>
+      match.parts.filter(({ source }) => source === "hyspell").flatMap((part) => part.sections.flatMap((section) => section.definitions));
+    const [printed] = await lexicon.lookUp("նուագահան", "reformed", "original");
+    const [modern] = await lexicon.lookUp("նուագահան", "classical", "reformed");
+    expect(printed.word).toBe("նուագահան");
+    expect(definitions(printed).join(" ")).toContain("երաժշտութիւն");
+    expect(synonyms(printed, "hyspell")).toContain("երաժիշտ");
+    expect(modern.word).toBe("նվագահան");
+    expect(definitions(modern).join(" ")).toContain("երաժշտություն");
+    expect(definitions(modern).join(" ")).not.toContain("երաժշտութիւն");
+    expect(synonyms(modern, "hyspell")).toContain("երաժիշտ");
+  });
+
   it("shows words that list this one as a synonym separately", async () => {
     const [match] = await lookUp("տոկալ");
     const hyspell = match.parts.filter(({ source }) => source === "hyspell")[0];

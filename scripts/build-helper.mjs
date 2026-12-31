@@ -1,4 +1,4 @@
-// Compiles the Windows read-aloud helper with the .NET Framework C# compiler.
+// Compiles the Windows helper for Read Aloud and dictation with the .NET Framework C# compiler.
 //
 //   node scripts/build-helper.mjs
 import { spawnSync } from "node:child_process";
@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const source = join(root, "helper", "ArmWriterVoice.cs");
+const sources = ["ArmWriterVoice.cs", "Dictation.cs", "Recorder.cs", "Recognizer.cs"].map((name) => join(root, "helper", name));
 const outputDir = join(root, "installer", "output", "voice");
 const output = join(outputDir, "ArmWriterVoice.exe");
 
@@ -28,7 +28,17 @@ export function buildHelper() {
   mkdirSync(outputDir, { recursive: true });
   const result = spawnSync(
     csc,
-    ["/nologo", "/target:winexe", "/r:System.Windows.Forms.dll", `/out:${output}`, source],
+    [
+      "/nologo",
+      "/target:winexe",
+      // The sources have Armenian letters and no byte order mark.
+      "/codepage:65001",
+      "/r:System.Windows.Forms.dll",
+      "/r:System.Core.dll",
+      "/r:Microsoft.CSharp.dll",
+      `/out:${output}`,
+      ...sources,
+    ],
     { encoding: "utf8" }
   );
   if (result.status !== 0) {

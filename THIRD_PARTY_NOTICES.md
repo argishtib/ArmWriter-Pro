@@ -71,4 +71,4 @@ The Windows installer downloads these for Read Aloud. The files are not stored i
 ## Not included
 
 - **Armenian Wiktionary:** `scripts/build-lexicon.mjs` can make a second dictionary from it, but that data is not in this repository or in the published add-in. See "Dictionary data" in [README.md](README.md).
-- **Nayiri.com:** the pane links to this site. Nothing from it is included.
+- **Nayiri.com:** the pane searches dictionaries hosted on this site. Nothing from those books is included in the add-in.

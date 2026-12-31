@@ -33,15 +33,17 @@
         <span>Word on the web <small>manifest.xml</small></span>
       </a>
     </div>
-    <p class="note">Needs Word 2016 or later, or Microsoft 365, and an internet connection. <a href="#versions">Which versions are supported?</a></p>
+    <p class="note">Needs Word 2016 or later, or Microsoft 365, and an internet connection. <a href="#word-versions">Which versions are supported?</a></p>
   </div>
 </header>
 
 <nav aria-label="On this page">
   <div class="wrap">
+    <a href="#features">Features</a>
     <a href="#install">Install</a>
     <a href="#use">How to use</a>
-    <a href="#versions">Word versions</a>
+    <a href="#word-versions">Word versions</a>
+    <a href="#versions">Versions</a>
     <a href="#update">Update and uninstall</a>
     <a href="#problems">Problems</a>
     <a href="#privacy">Privacy</a>
@@ -49,6 +51,18 @@
 </nav>
 
 <main class="wrap">
+  <section id="features">
+    <h2>Features</h2>
+    <p>Every tool works on the <b>selected text</b>, or on the <b>whole document</b> if nothing is selected. The steps are in <a href="#use">How to use</a>.</p>
+    <ul class="features">
+      <li><a href="#spell-checker"><b>Spell Checker</b></a>. Finds misspelled words in the old or the new spelling and suggests corrections. You can add words to your own dictionary.</li>
+      <li><a href="#orthography"><b>Orthography Switch</b></a>. Converts between the old (classical) and new (reformed) spelling, and asks about words with several possible spellings.</li>
+      <li><a href="#hyphenation"><b>Hyphenation</b></a>. Lets Word break Armenian words at the end of a line, with hidden hyphens.</li>
+      <li><a href="#dictionary"><b>Dictionary</b></a>. Looks up a word in HySpell or in a Nayiri.com dictionary. HySpell shows meanings and synonyms for about 19,000 words, and can put a synonym in your document.</li>
+      <li><a href="#read-aloud"><b>Read Aloud</b></a>. Speaks the selected Armenian text, or the whole document, with a local Windows voice. The voice arrives with the next installer.</li>
+    </ul>
+  </section>
+
   <section id="install">
     <h2>Install</h2>
 
@@ -94,7 +108,7 @@
     <h2>How to use it</h2>
     <p>Every tool works on the <b>selected text</b>, or on the <b>whole document</b> if nothing is selected. Use the buttons on the Home tab, or open the pane with <b>ArmWriter Pro</b> and pick a tab. The pane is available in English and Armenian.</p>
 
-    <article class="tool">
+    <article class="tool" id="spell-checker">
       <img src="images/spell-checker.png" width="280" height="720" loading="lazy" alt="The Spell Checker tab with a misspelled word, a suggestion and the Replace and Ignore buttons">
       <div>
         <h3>Spell Checker</h3>
@@ -110,7 +124,7 @@
       </div>
     </article>
 
-    <article class="tool">
+    <article class="tool" id="orthography">
       <img src="images/orthography.png" width="280" height="624" loading="lazy" alt="The Orthography Switch tab asking about one word">
       <div>
         <h3>Orthography Switch</h3>
@@ -123,7 +137,7 @@
       </div>
     </article>
 
-    <article class="tool">
+    <article class="tool" id="hyphenation">
       <img src="images/hyphenation.png" width="280" height="384" loading="lazy" alt="The Hyphenation tab with the Hyphenate and Remove hyphens buttons">
       <div>
         <h3>Hyphenation</h3>
@@ -135,19 +149,19 @@
       </div>
     </article>
 
-    <article class="tool">
+    <article class="tool" id="dictionary">
       <img src="images/dictionary.png" width="280" height="720" loading="lazy" alt="The Dictionary tab showing synonyms of the word գեղեցիկ">
       <div>
         <h3>Dictionary</h3>
         <ol>
-          <li>Put the cursor in a word and choose <b>Look Up</b>, or type a word in the <b>Dictionary</b> tab. Both spellings work.</li>
-          <li>Click a synonym to look it up, or <b>⇄</b> to put it in your document.</li>
+          <li>Choose the dictionary, then put the cursor in a word and choose <b>Look Up</b>, or type a word. Both spellings work. Aghayan on Nayiri.com is the default.</li>
+          <li>For HySpell, click a synonym to look it up, or <b>⇄</b> to put it in your document.</li>
         </ol>
-        <p>Synonyms are inserted in their basic form, so add the ending yourself if the word had one. The dictionary has about 19,000 words. For others, use the links to Nayiri.com below the result. <b>Speak</b> reads the looked-up word aloud on Windows.</p>
+        <p>A Nayiri.com dictionary opens that book’s own search page, the same search as on Nayiri.com, and sends only that one word. HySpell results are shown in the new orthography. To see the original HySpell text, turn off <b>Show dictionary results in New Orthography</b> in Settings. Synonyms are inserted in their basic form, so add the ending yourself if the word had one. HySpell has about 19,000 words. <b>Speak</b> reads the looked-up word aloud on Windows.</p>
       </div>
     </article>
 
-    <article class="tool">
+    <article class="tool" id="read-aloud">
       <div>
         <h3>Read Aloud</h3>
         <ol>
@@ -164,7 +178,7 @@
     <p class="tip"><b>Changed your mind?</b> Use Undo in Word (<kbd>Ctrl</kbd>+<kbd>Z</kbd>). With Track Changes on, spelling changes are tracked like your own.</p>
   </section>
 
-  <section id="versions">
+  <section id="word-versions">
     <h2>Supported versions of Word</h2>
     <div class="scroll">
     <table>
@@ -183,9 +197,37 @@
     <p>To see your version, open Word and choose <b>File &gt; Account</b>. On a Mac, choose <b>Word &gt; About Microsoft Word</b>.</p>
   </section>
 
+  <section id="versions">
+    <h2>Versions</h2>
+    <p>The current download is <b>2.0.1</b>. The files are on the <a href="https://github.com/argishtib/ArmWriter-Pro/releases">GitHub releases</a> page.</p>
+
+    <h3>Coming next</h3>
+    <p>These arrive with the next installer. They are not in the 2.0.1 download yet.</p>
+    <ul>
+      <li>The Windows installer can download optional Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. You choose the families, and Setup downloads only those.</li>
+      <li>Read Aloud can speak the selected Armenian text, or the whole document, on Windows. The Windows installer downloads a local voice. The text stays on the computer.</li>
+    </ul>
+
+    <h3>2.0.1</h3>
+    <ul>
+      <li>The pane now says so when Word does not allow changes, for example in a document that is open for viewing only.</li>
+      <li>One correction next to locked text no longer fails without a message.</li>
+      <li>The start page has an example that works.</li>
+    </ul>
+
+    <h3>2.0.0</h3>
+    <ul>
+      <li>The add-in is now called ArmWriter Pro.</li>
+      <li>Spell checker for the old and the new spelling, with suggestions and your own dictionary.</li>
+      <li>Dictionary and thesaurus with about 19,000 words.</li>
+      <li>Four tabs: Orthography Switch, Spell Checker, Hyphenation and Dictionary.</li>
+      <li>Windows installer and Mac package.</li>
+    </ul>
+  </section>
+
   <section id="update">
     <h2>Update and uninstall</h2>
-    <p><b>Updates</b> to the tools and dictionaries arrive by themselves, because Word loads them from this website. If a new version changes the buttons in Word, download and run the installer again. Your word lists are kept. See <a href="https://github.com/argishtib/ArmWriter-Pro/releases">what is new</a>.</p>
+    <p><b>Updates</b> to the tools and dictionaries arrive by themselves, because Word loads them from this website. If a new version changes the buttons in Word, download and run the installer again. Your word lists are kept. See <a href="#versions">what is new</a>.</p>
     <p><b>Uninstall on Windows:</b> close Word, open <b>Settings &gt; Apps &gt; Installed apps</b>, find ArmWriter Pro and choose <b>Uninstall</b>. Armenian fonts installed with it stay on the computer, because documents may already use them.</p>
     <p><b>Uninstall on a Mac:</b> run <b>Uninstall ArmWriter Pro.command</b> from the package.</p>
     <p>Your documents are not affected.</p>
@@ -243,7 +285,7 @@
       <li>The program and its dictionaries are loaded from GitHub, and Microsoft’s add-in library from Microsoft. Like any website, they see your internet address. When you look up a word, GitHub sees which part of the alphabet was read, but not the word.</li>
       <li>If you choose Armenian fonts in the Windows installer, those font files are downloaded from this website. GitHub then sees that the files were read, and your internet address.</li>
       <li>The Windows installer also downloads the Armenian voice files from this website. GitHub then sees that those files were read, and your internet address.</li>
-      <li>If you click a Nayiri.com link in the Dictionary tab, that one word is sent to Nayiri.com.</li>
+      <li>If you search a Nayiri.com dictionary, or click a Nayiri.com link, that one word is sent to Nayiri.com.</li>
       <li>Your word lists and settings are stored on your computer only.</li>
     </ul>
   </section>

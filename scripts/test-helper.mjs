@@ -1,114 +1,12 @@
-// Tests the Windows read-aloud helper with the real voice. It plays sound and uses the clipboard,
+// Tests Read Aloud of the Windows helper with the real voice. It plays sound and uses the clipboard,
 // so it is not part of `npm test`. Run `npm run voice` first.
 //
 //   npm run test:helper
 //   node scripts/test-helper.mjs --folder "<voice folder>"   tests a voice that is already installed
-import { spawn, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const voice = fileURLToPath(new URL("../installer/output/voice/", import.meta.url));
-// Armenian letters in the path stand for an Armenian Windows user name.
-const testFolder = join(tmpdir(), "ArmWriter-Արգիշտի");
-const given = process.argv[2] === "--folder" ? process.argv[3] : "";
-const root = given || join(testFolder, "voice");
-const log = join(process.env.LOCALAPPDATA, "ArmWriter Pro", "voice", "voice.log");
-const helper = join(root, "ArmWriterVoice.exe");
-const audio = join(root, "audio");
-let failures = 0;
-
-function powershell(script) {
-  const full = `$ProgressPreference='SilentlyContinue'; ${script}`;
-  const encoded = Buffer.from(full, "utf16le").toString("base64");
-  const run = spawnSync("powershell.exe", ["-NoProfile", "-STA", "-EncodedCommand", encoded], { encoding: "utf8" });
-  if (run.status !== 0) {
-    throw run.error || new Error(run.stderr);
-  }
-  return run.stdout.trim();
-}
-
-const readClipboard = () =>
-  Buffer.from(
-    powershell("$t = Get-Clipboard -Raw; if ($t) { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($t)) }"),
-    "base64"
-  ).toString("utf8");
-
-/** The text goes through a file, because a long one does not fit in a Windows command line. */
-function writeClipboard(text) {
-  const file = join(tmpdir(), "armwriter-clipboard.txt");
-  writeFileSync(file, text, "utf8");
-  try {
-    powershell(`Set-Clipboard -Value ([IO.File]::ReadAllText('${file}'))`);
-  } finally {
-    rmSync(file, { force: true });
-  }
-}
-
-let number = Date.now();
-/** Copies a request the way the pane does. */
-const request = (passages, command = "speak") =>
-  writeClipboard([`armwriter-voice:${command}#${(number += 1)}`, ...passages].join("\n\n"));
-
-function check(name, passed, detail = "") {
-  console.log(`${passed ? "ok  " : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`);
-  failures += passed ? 0 : 1;
-}
-
-function start(command) {
-  const child = spawn(helper, [command], { env: { ...process.env, ARMWRITER_VOICE_TRACE: "1" } });
-  const run = { pid: child.pid, started: Date.now(), done: null };
-  run.done = new Promise((resolve) =>
-    child.on("exit", (code) => {
-      run.seconds = (Date.now() - run.started) / 1000;
-      run.code = code;
-      resolve(run);
-    })
-  );
-  return run;
-}
-
-const lines = () => (existsSync(log) ? readFileSync(log, "utf8").split(/\r?\n/).filter(Boolean) : []);
-const trace = (pid) =>
-  lines()
-    .map((line) => / trace (\d+) (\d+) (.*)$/.exec(line))
-    .filter((match) => match && Number(match[2]) === pid)
-    .map((match) => ({ at: Number(match[1]), what: match[3] }));
-
-const has = (pid, what) => trace(pid).some((line) => line.what === what);
-
-async function waitForTrace(pid, what, limit = 90000) {
-  const end = Date.now() + limit;
-  while (Date.now() < end) {
-    if (trace(pid).some((line) => line.what === what)) {
-      return true;
-    }
-    await sleep(20);
-  }
-  return false;
-}
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const piperRunning = () => spawnSync("tasklist", ["/FI", "IMAGENAME eq piper.exe"], { encoding: "utf8" }).stdout.includes("piper.exe");
-const cleaned = () => !existsSync(audio) && !piperRunning();
-
-if (!given) {
-  prepareFolder();
-}
-
-function prepareFolder() {
-  rmSync(testFolder, { recursive: true, force: true });
-  mkdirSync(root, { recursive: true });
-  // The built file itself, not a new build: antivirus programs judge every build as a new program.
-  for (const name of ["ArmWriterVoice.exe", "hy_AM-gor-medium.onnx", "hy_AM-gor-medium.onnx.json"]) {
-    copyFileSync(join(voice, name), join(root, name));
-  }
-  // The same unpacking as in the installer.
-  powershell(
-    `Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory('${join(voice, "piper_windows_amd64.zip")}', '${root}')`
-  );
-}
+import { spawnSync } from "node:child_process";
+import {
+  check, cleaned, finish, has, helper, log, readClipboard, request, sleep, start, trace, waitForTrace, writeClipboard,
+} from "./helper-tools.mjs";
 
 const before = readClipboard();
 const passages = ["Բարև ձեզ։", "Այսօր եղանակը շատ լավ է։", "Երևանը Հայաստանի մայրաքաղաքն է։", "Ցտեսություն։"];
@@ -171,6 +69,43 @@ try {
   run = await start("armwriter-voice:speak").done;
   check("a start that comes after Stop stays silent", run.code === 0 && has(run.pid, "already stopped"));
 
+  const paused = request(long);
+  reading = start("armwriter-voice:speak");
+  await waitForTrace(reading.pid, "play 0");
+  writeClipboard("armwriter-voice:pause");
+  check("Pause", await waitForTrace(reading.pid, "paused", 2000));
+  await sleep(9000);
+  check("stays at the same place while paused", !has(reading.pid, "played 0"));
+  writeClipboard(paused);
+  check("Continue goes on", (await waitForTrace(reading.pid, "continued", 2000)) && (await waitForTrace(reading.pid, "played 0")));
+  writeClipboard("armwriter-voice:pause");
+  await waitForTrace(reading.pid, "paused");
+  await sleep(300);
+  writeClipboard("armwriter-voice:stop");
+  await reading.done;
+  check("Stop also ends a paused reading", cleaned());
+
+  writeClipboard("armwriter-voice:pause");
+  reading = start("armwriter-voice:speak");
+  await sleep(8000);
+  request(passages.slice(0, 1));
+  run = await reading.done;
+  check("a pause before the start waits for Continue", run.code === 0 && has(run.pid, "played 0"));
+
+  const lengths = {};
+  for (const voice of ["", "deeper", "higher", "highest"]) {
+    request(passages.slice(2, 3), "speak", voice);
+    run = await start("armwriter-voice:speak").done;
+    const at = (what) => trace(run.pid).find((step) => step.what === what)?.at;
+    lengths[voice || "standard"] = at("played 0") - at("play 0");
+  }
+  const times = Object.values(lengths);
+  check("every voice speaks at about the same speed", Math.min(...times) > 0.7 * Math.max(...times), JSON.stringify(lengths));
+
+  request(passages, "speak", "unknown");
+  run = await start("armwriter-voice:speak").done;
+  check("refuses an unknown voice", run.code === 1);
+
   request(long);
   const first = start("armwriter-voice:speak");
   await waitForTrace(first.pid, "play 0");
@@ -193,10 +128,6 @@ try {
   if (before) {
     writeClipboard(before);
   }
-  if (!given) {
-    rmSync(testFolder, { recursive: true, force: true });
-  }
 }
 
-console.log(failures ? `${failures} failed` : "All helper tests passed.");
-process.exitCode = failures ? 1 : 0;
+finish("Read Aloud");
