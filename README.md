@@ -17,7 +17,7 @@ Needs Word 2016 or later, or Microsoft 365, and an internet connection.
 ## Install on Windows in three steps
 
 1. Download `ArmWriterPro-Setup.exe`, save your documents and close Word.
-2. Open the file and follow the steps. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**. The installer is not signed with a paid certificate, so Windows does not know its publisher.
+2. Open the file and follow the steps. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**. The installer is not signed with a paid certificate, so Windows does not know its publisher. If your antivirus blocks the file, see [what to do](https://argishtib.github.io/ArmWriter-Pro/#antivirus).
 3. Start ArmWriter Pro with its shortcut. The buttons appear at the right end of the **Home** tab.
 
 ![The ArmWriter Pro buttons on the Home tab](site/images/ribbon.png)
