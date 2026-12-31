@@ -193,6 +193,10 @@ const texts = {
     hy: "Դադարեցվեց մինչև ավարտը։ Կատարված փոփոխությունները հետարկելու համար օգտվեք Word-ի Undo հրամանից։",
   },
   failed: { en: "Could not be changed ({n}): {list}", hy: "Չհաջողվեց փոխել ({n})՝ {list}" },
+  refused: {
+    en: "Word did not allow any change. The text may be protected, or the document may be open for viewing only. If the button at the top right of Word says Viewing, choose Editing there and try again.",
+    hy: "Word-ը թույլ չտվեց որևէ փոփոխություն։ Հնարավոր է՝ տեքստը պաշտպանված է կամ փաստաթուղթը բացված է միայն դիտելու համար։ Եթե Word-ի վերևի աջ անկյունի կոճակի վրա գրված է Viewing, ընտրեք Editing և կրկնեք։",
+  },
   cutWords: {
     en: "A word at the edge of the selection was only partly selected, so it was left alone.",
     hy: "Ընտրության եզրին գտնվող բառն ամբողջությամբ ընտրված չէր, ուստի չփոխվեց։",

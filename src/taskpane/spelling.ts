@@ -9,6 +9,7 @@ import { containsWord, SpellingReview, type SpellingIssue } from "../engine/spel
 import {
   captureScope,
   editScope,
+  isRefused,
   readDocumentText,
   releaseScope,
   type DocumentScope,
@@ -219,25 +220,30 @@ function replace(everywhere: boolean): Promise<void> {
 }
 
 async function replaceHere(review: SpellingReview, scope: DocumentScope, issue: SpellingIssue, chosen: string): Promise<string[]> {
-  const { plan, isDone } = review.replaceOne(issue, chosen);
-  // One paragraph at a time, so the rest of the document is not touched.
-  const result = await editScope(
-    scope,
-    plan,
-    helpers.editOptions({ concerns: containsWord(issue.word.word), chunkSize: 1, isCancelled: isDone })
-  );
-  if (!isDone()) {
+  const attempt = async (inPlace: boolean) => {
+    const { plan, isDone } = review.replaceOne(issue, chosen);
+    // One paragraph at a time, so the rest of the document is not touched.
+    const options = { concerns: containsWord(issue.word.word), chunkSize: 1, isCancelled: isDone, inPlace };
+    const result = await editScope(scope, plan, helpers.editOptions(options));
+    return { isDone: isDone(), result: { ...result, cancelled: false } };
+  };
+  let { isDone, result } = await attempt(false);
+  if (isDone && result.changed === 0 && result.failed.length === 0) {
+    // Something in the same table is locked, or the word itself. The plan finds a word only once, so it starts again.
+    ({ isDone, result } = await attempt(true));
+  }
+  if (!isDone) {
     review.ignore();
     return next([t("textChanged")]);
   }
   if (result.changed === 0) {
-    review.ignore();
-    return next(helpers.notesOf({ ...result, cancelled: false }));
+    // The word stays in the list, so it can be tried again or ignored.
+    return helpers.notesOf(result);
   }
   await underlines.remove(issue.word.key, true);
   review.applied(issue, chosen);
   session!.changed += 1;
-  return next(helpers.notesOf({ ...result, cancelled: false }));
+  return next(helpers.notesOf(result));
 }
 
 async function replaceEverywhere(
@@ -248,6 +254,9 @@ async function replaceEverywhere(
   const { key } = issue.word;
   const plan: Planner = review.replaceEvery(key, spell);
   const result = await editScope(scope, plan, helpers.editOptions({ concerns: (text) => plan(text, true).length > 0 }));
+  if (isRefused(result)) {
+    return helpers.notesOf(result);
+  }
   await underlines.remove(key);
   if (result.cancelled) {
     review.ignoreWord(key);

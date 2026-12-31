@@ -18,6 +18,8 @@ export interface EditOptions {
   untracked?: boolean;
   /** Only hands the paragraphs to the plan, in the order of the document. Nothing is written. */
   readOnly?: boolean;
+  /** Edits word by word instead of replacing paragraphs, which also works next to locked text. */
+  inPlace?: boolean;
   /** Overrides the usual number of characters replaced together. */
   chunkSize?: number;
 }
@@ -79,6 +81,9 @@ export async function readDocumentText(): Promise<string> {
     return body.text;
   });
 }
+
+/** Word refused every change, because the text is protected or the document is open for viewing only. */
+export const isRefused = (result: EditResult): boolean => result.changed === 0 && result.failed.length > 0;
 
 /** Runs `plan` over every paragraph in the scope and writes the edits it returns. */
 export async function editScope(scope: DocumentScope, plan: Planner, options: EditOptions = {}): Promise<EditResult> {
@@ -221,7 +226,7 @@ class ScopeEditor {
   }
 
   private async editChunk(paragraphs: Word.Paragraph[]): Promise<void> {
-    if (!canWriteOoxml()) {
+    if (this.options.inPlace || !canWriteOoxml()) {
       await this.editUnits(paragraphs.map((target) => ({ target })));
       return;
     }

@@ -31,6 +31,12 @@ interface WordEdit {
   replaceWhole: boolean;
 }
 
+/** What was about to be done to a unit, and its text at that moment. */
+interface Attempt {
+  count: number;
+  text: string;
+}
+
 /** Search and replace positions inside a word, so that every letter keeps its own formatting. */
 export interface PartEdit {
   query: string;
@@ -60,13 +66,13 @@ export async function editRanges(
   context: Word.RequestContext,
   units: RangeUnit[],
   plan: Planner,
-  isRetry = false
+  isRetry = false,
+  planned = new Map<RangeUnit, Attempt>()
 ): Promise<RangeOutcome> {
   const outcome: RangeOutcome = { changed: 0, failed: [], cutWords: 0 };
   if (units.length === 0) {
     return outcome;
   }
-  const planned = new Map<RangeUnit, number>();
   try {
     const attempt = await editTogether(context, units, plan, isRetry, planned);
     outcome.changed += attempt.changed;
@@ -79,9 +85,16 @@ export async function editRanges(
     }
     // One locked paragraph stops the whole batch, so go through them one at a time.
     for (const unit of units) {
-      const single = await editRanges(context, [{ ...unit, models: undefined }], plan, true);
+      const again = { ...unit, models: undefined };
+      const now = new Map<RangeUnit, Attempt>();
+      const single = await editRanges(context, [again], plan, true, now);
+      const before = planned.get(unit);
+      if (before && before.count > 0 && single.changed === 0 && single.failed.length === 0 && now.get(again)?.text === before.text) {
+        // A plan for one word only does not repeat itself, but the word is still as it was.
+        single.failed.push(before.text.slice(0, 60));
+      }
       // Word keeps the edits it made before the error, and the second attempt does not see those.
-      outcome.changed += single.failed.length > 0 ? single.changed : Math.max(single.changed, planned.get(unit) ?? 0);
+      outcome.changed += single.failed.length > 0 ? single.changed : Math.max(single.changed, before?.count ?? 0);
       outcome.cutWords += single.cutWords;
       outcome.failed.push(...single.failed);
     }
@@ -94,7 +107,7 @@ async function editTogether(
   units: RangeUnit[],
   plan: Planner,
   isRetry: boolean,
-  plannedCounts: Map<RangeUnit, number>
+  attempts: Map<RangeUnit, Attempt>
 ): Promise<RangeOutcome> {
   const outcome: RangeOutcome = { changed: 0, failed: [], cutWords: 0 };
 
@@ -109,7 +122,8 @@ async function editTogether(
     const models = unit.models ?? OoxmlFragment.parse(fragments[unread.indexOf(unit)].value).mainParagraphs;
     const planned = planUnit(models, unit, plan, isRetry);
     outcome.cutWords += planned.cutWords;
-    plannedCounts.set(unit, planned.edits.length);
+    const text = models.map((model) => model.text).join("\r").replace(/\r+$/, "");
+    attempts.set(unit, { count: planned.edits.length, text });
     const searches = new Map<string, Word.RangeCollection>();
     for (const edit of planned.edits) {
       let matches = searches.get(edit.query);

@@ -22,6 +22,7 @@ import {
 import {
   captureScope,
   editScope,
+  isRefused,
   readDocumentText,
   releaseScope,
   type DocumentScope,
@@ -284,7 +285,7 @@ function convert(direction: ConversionDirection): Promise<void> {
     const queue: ReviewItem[] = [];
     found.forEach((item) => queue.push(item));
     const lines = [t("converted", { n: result.changed }), ...notesOf(result)];
-    if (queue.length === 0) {
+    if (queue.length === 0 || isRefused(result)) {
       await releaseScope(scope);
       return lines;
     }
@@ -325,7 +326,9 @@ function notesOf(result: EditResult): string[] {
   if (result.cancelled) {
     notes.push(t("cancelled"));
   }
-  if (result.failed.length > 0) {
+  if (isRefused(result)) {
+    notes.push(t("refused"));
+  } else if (result.failed.length > 0) {
     const list = result.failed.slice(0, 5).map((text) => `«${text}»`).join(", ");
     notes.push(t("failed", { n: result.failed.length, list: result.failed.length > 5 ? `${list}…` : list }));
   }
@@ -409,6 +412,9 @@ function replaceWord(always: boolean): Promise<void> {
       plan,
       editOptions({ concerns: (text) => plan(text, true).length > 0 })
     );
+    if (isRefused(result)) {
+      return notesOf(result);
+    }
     review.queue = queue;
     review.changed += result.changed;
     review.notes.push(...notesOf(result));

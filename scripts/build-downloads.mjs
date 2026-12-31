@@ -91,12 +91,13 @@ function startDocument() {
     heading("Work on your own document"),
     paragraph("Open or create your document now. The buttons stay available in all documents until you close Word. You can close this page."),
     paragraph("Next time, start from the ArmWriter Pro shortcut again, or in Word choose Home > Add-ins > ArmWriter Pro."),
-    heading("Try it here"),
-    paragraph("1. Choose Check Spelling. One word below is misspelled, and one is in the old spelling."),
-    armenian("Մեր դպրոծը մեծ է։ Հայոց պատմութիւնը հին է։"),
+    heading("Try it"),
+    paragraph("This page is for reading only, so first copy the line below into a new document (Ctrl+N)."),
+    armenian("Մեր դպրոծը մեծ է։ Հայոց պատմությունը հին է։"),
+    paragraph("1. Choose Check Spelling. It finds the misspelled word and suggests the correct one. Choose Replace."),
     paragraph("2. Choose Convert to Old, and then Convert to New."),
     paragraph("3. Put the cursor in a word and choose Look Up."),
-    paragraph("Changes to this page are not kept. The full guide is at https://argishtib.github.io/ArmWriter-Pro/", { color: "6D5D4E", size: 20 }),
+    paragraph("The full guide is at https://argishtib.github.io/ArmWriter-Pro/", { color: "6D5D4E", size: 20 }),
   ].join("");
 
   return [

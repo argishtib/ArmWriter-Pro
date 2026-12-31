@@ -119,7 +119,7 @@ To build the downloads on your own computer, install [Inno Setup 6](https://jrso
 ```powershell
 npm run build
 npm run downloads
-ISCC /DAppVersion=2.0.0 installer\ArmWriterPro.iss
+ISCC /DAppVersion=2.0.1 installer\ArmWriterPro.iss
 ```
 
 For your own copy at another address, change `url` in `addin.config.json`. The guide and the installer contain the address as well.

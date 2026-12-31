@@ -10,6 +10,12 @@ Needs Word 2016 or later, or Microsoft 365, and an internet connection.
 
 The Windows installer is not signed, so Windows may say "Windows protected your PC". Choose **More info**, then **Run anyway**. After installing, start ArmWriter Pro with its shortcut once each time you start Word.
 
+## Fixed in 2.0.1
+
+- The pane now says so when Word does not allow changes, for example in a document that is open for viewing only
+- One correction next to locked text no longer fails without a message
+- The start page has an example that works
+
 ## New in 2.0
 
 - The add-in is now called ArmWriter Pro
