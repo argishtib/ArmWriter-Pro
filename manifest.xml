@@ -12,7 +12,7 @@
   <Description DefaultValue="Armenian in Word: switch between old and new orthography, check spelling, hyphenate, and look up definitions and synonyms."/>
   <IconUrl DefaultValue="https://localhost:3000/assets/icon-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-80.png"/>
-  <SupportUrl DefaultValue="https://argishtib.github.io/Armenian-Orthography-MS-Word-Add-On/"/>
+  <SupportUrl DefaultValue="https://argishtib.github.io/ArmWriter-Pro/"/>
   <AppDomains>
     <AppDomain>https://localhost:3000</AppDomain>
   </AppDomains>
@@ -206,7 +206,7 @@
         <bt:Image id="LookUp.80" DefaultValue="https://localhost:3000/assets/lookup-80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://argishtib.github.io/Armenian-Orthography-MS-Word-Add-On/"/>
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://argishtib.github.io/ArmWriter-Pro/"/>
         <bt:Url id="Commands.Url" DefaultValue="https://localhost:3000/commands.html"/>
         <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/taskpane.html"/>
         <bt:Url id="ConvertNew.Url" DefaultValue="https://localhost:3000/taskpane.html?action=convert-new"/>

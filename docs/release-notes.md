@@ -1,4 +1,4 @@
-**[Installation and how-to guide](https://argishtib.github.io/Armenian-Orthography-MS-Word-Add-On/)**
+**[Installation and how-to guide](https://argishtib.github.io/ArmWriter-Pro/)**
 
 | Your Word | Download |
 | --- | --- |

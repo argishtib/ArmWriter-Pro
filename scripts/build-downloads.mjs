@@ -96,7 +96,7 @@ function startDocument() {
     armenian("Մեր դպրոծը մեծ է։ Հայոց պատմութիւնը հին է։"),
     paragraph("2. Choose Convert to Old, and then Convert to New."),
     paragraph("3. Put the cursor in a word and choose Look Up."),
-    paragraph("Changes to this page are not kept. The full guide is at https://argishtib.github.io/Armenian-Orthography-MS-Word-Add-On/", { color: "6D5D4E", size: 20 }),
+    paragraph("Changes to this page are not kept. The full guide is at https://argishtib.github.io/ArmWriter-Pro/", { color: "6D5D4E", size: 20 }),
   ].join("");
 
   return [

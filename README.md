@@ -6,13 +6,13 @@ Armenian writing tools for Microsoft Word: spell checker, switch between old and
 
 | Your Word | Download |
 | --- | --- |
-| **Windows** | **[ArmWriterPro-Setup.exe](https://github.com/argishtib/Armenian-Orthography-MS-Word-Add-On/releases/latest/download/ArmWriterPro-Setup.exe)** |
-| **Mac** (not tested yet) | [ArmWriterPro-Mac.zip](https://github.com/argishtib/Armenian-Orthography-MS-Word-Add-On/releases/latest/download/ArmWriterPro-Mac.zip) |
-| **Word on the web**, or an administrator | [manifest.xml](https://github.com/argishtib/Armenian-Orthography-MS-Word-Add-On/releases/latest/download/manifest.xml) |
+| **Windows** | **[ArmWriterPro-Setup.exe](https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/ArmWriterPro-Setup.exe)** |
+| **Mac** (not tested yet) | [ArmWriterPro-Mac.zip](https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/ArmWriterPro-Mac.zip) |
+| **Word on the web**, or an administrator | [manifest.xml](https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/manifest.xml) |
 
 Needs Word 2016 or later, or Microsoft 365, and an internet connection.
 
-**[Open the full how-to guide](https://argishtib.github.io/Armenian-Orthography-MS-Word-Add-On/)**
+**[Open the full how-to guide](https://argishtib.github.io/ArmWriter-Pro/)**
 
 ## Install on Windows in three steps
 
@@ -24,7 +24,7 @@ Needs Word 2016 or later, or Microsoft 365, and an internet connection.
 
 After each restart of Word, start ArmWriter Pro once with the shortcut, or choose **Home > Add-ins > ArmWriter Pro**. The buttons then stay in all documents until you close Word.
 
-To uninstall, open **Settings > Apps > Installed apps** in Windows. The guide has the steps for [Mac, Word on the web and organizations](https://argishtib.github.io/Armenian-Orthography-MS-Word-Add-On/#install).
+To uninstall, open **Settings > Apps > Installed apps** in Windows. The guide has the steps for [Mac, Word on the web and organizations](https://argishtib.github.io/ArmWriter-Pro/#install).
 
 ## What it does
 

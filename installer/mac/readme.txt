@@ -3,7 +3,7 @@ ArmWriter Pro for Word on Mac
 
 Needs Word 2016 or later, or Microsoft 365, and an internet connection.
 This package has not been tested on a Mac yet. Please report problems at
-https://github.com/argishtib/Armenian-Orthography-MS-Word-Add-On/issues
+https://github.com/argishtib/ArmWriter-Pro/issues
 
 Install
 -------

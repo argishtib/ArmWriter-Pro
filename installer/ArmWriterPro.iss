@@ -9,7 +9,7 @@
 #ifndef AppVersion
   #error Give the version, for example: ISCC /DAppVersion=2.0.0 installer\ArmWriterPro.iss
 #endif
-#define Site "https://argishtib.github.io/Armenian-Orthography-MS-Word-Add-On/"
+#define Site "https://argishtib.github.io/ArmWriter-Pro/"
 #define AddInId "479e0870-c04f-4784-9d66-4c7580ade72c"
 
 [Setup]
