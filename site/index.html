@@ -18,7 +18,7 @@
   <div class="wrap">
     <p class="brand"><img src="app/assets/icon-80.png" alt="" width="40" height="40"> ArmWriter Pro</p>
     <h1>Armenian writing tools for Microsoft Word</h1>
-    <p class="lead">Check spelling, switch between the old and new orthography, hyphenate, look up words, and read Armenian aloud without leaving your document. Free and open source.</p>
+    <p class="lead">Check spelling, switch between the old and new orthography, hyphenate, look up words, dictate, and read Armenian aloud without leaving your document. Free and open source.</p>
     <div class="downloads">
       <a class="button main" href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/ArmWriterPro-Setup.exe">
         <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 5.48 10.5 4.4v7.1H3V5.48zm8.25-1.2L21 3v8.5h-9.75V4.28zM3 12.5h7.5v7.1L3 18.52V12.5zm8.25 0H21V21l-9.75-1.28V12.5z"/></svg>
@@ -59,7 +59,8 @@
       <li><a href="#orthography"><b>Orthography Switch</b></a>. Converts between the old (classical) and new (reformed) spelling, and asks about words with several possible spellings.</li>
       <li><a href="#hyphenation"><b>Hyphenation</b></a>. Lets Word break Armenian words at the end of a line, with hidden hyphens.</li>
       <li><a href="#dictionary"><b>Dictionary</b></a>. Looks up a word in HySpell or in a Nayiri.com dictionary. HySpell shows meanings and synonyms for about 19,000 words, and can put a synonym in your document.</li>
-      <li><a href="#read-aloud"><b>Read Aloud</b></a>. Speaks the selected Armenian text, or the whole document, with a local Windows voice. The voice arrives with the next installer.</li>
+      <li><a href="#read-aloud"><b>Read Aloud</b></a>. Speaks the selected Armenian text, or the whole document, with a local Windows voice.</li>
+      <li><a href="#dictate"><b>Dictate</b></a>. Writes what you say in Armenian at the cursor, with punctuation. Works on Windows, without internet.</li>
     </ul>
   </section>
 
@@ -71,10 +72,10 @@
       <li><strong>Download</strong> <a href="https://github.com/argishtib/ArmWriter-Pro/releases/latest/download/ArmWriterPro-Setup.exe">ArmWriterPro-Setup.exe</a>, then save your documents and close Word.</li>
       <li><strong>Open the file</strong> and follow the steps. No administrator rights are needed. If Windows says “Windows protected your PC”, choose <b>More info</b>, then <b>Run anyway</b>. <a href="#smartscreen">Why does this appear?</a> If your antivirus blocks the file, see <a href="#antivirus">what to do</a>.</li>
       <li><strong>Armenian fonts, if you want them.</strong> Tick <b>Install Armenian fonts for Word</b>, then choose Noto Sans Armenian, Noto Serif Armenian or Handjet. The Ready page lists the families you chose. Setup downloads only those fonts. Start Word again afterwards so they appear in the font list. This needs Windows 10 version 1803 or later.</li>
-      <li><strong>Armenian voice.</strong> From the next version on, Setup downloads the local voice used by <b>Read Aloud</b>. The text stays on this computer.</li>
+      <li><strong>Voice and dictation, from version 2.1.0 on.</strong> Setup downloads the voice used by <b>Read Aloud</b>. Tick <b>Armenian dictation</b> if you want to dictate. This downloads another 130 MB.</li>
       <li><strong>Start ArmWriter Pro</strong> with its shortcut on the desktop or in the Start menu. A short start page opens in Word, and the buttons appear at the right end of the <b>Home</b> tab.</li>
     </ol>
-    <p><img class="ribbon" src="images/ribbon.png" width="242" height="92" alt="The ArmWriter Pro buttons on the Home tab: ArmWriter Pro, Convert to New, Convert to Old, Check Spelling, Hyphenation and Look Up"></p>
+    <p><img class="ribbon" src="images/ribbon.png" width="242" height="92" alt="The ArmWriter Pro buttons on the Home tab: ArmWriter Pro, Orthography, Check Spelling, Hyphenation, Look Up and Dictate"></p>
     <p class="tip"><b>Each time you restart Word</b>, start ArmWriter Pro once: use the shortcut, or in Word choose <b>Home &gt; Add-ins &gt; ArmWriter Pro</b>. The buttons then stay in all your documents until you close Word.</p>
 
     <details>
@@ -129,7 +130,7 @@
       <div>
         <h3>Orthography Switch</h3>
         <ol>
-          <li>Choose <b>Convert to New</b> or <b>Convert to Old</b>.</li>
+          <li>Open the <b>Orthography</b> menu and choose <b>Convert to New</b> or <b>Convert to Old</b>.</li>
           <li>Words with one clear spelling are changed at once. The pane asks about words that have several possible spellings or are not in its dictionary.</li>
           <li>Pick or type the spelling and choose <b>Replace</b>. <b>Always use this</b> also saves it in your word list. <b>Skip this word everywhere</b> leaves the word alone from now on.</li>
         </ol>
@@ -166,12 +167,26 @@
         <h3>Read Aloud</h3>
         <ol>
           <li>Open the <b>Read Aloud</b> tab. Choose <b>Read</b> to speak the selected text, or the whole document if nothing is selected.</li>
-          <li>Choose <b>Stop</b> to end the reading.</li>
-          <li>Set the <b>Speed</b> to slow, normal or fast. Speak in the Dictionary uses the same speed.</li>
+          <li>Choose <b>Pause</b> to interrupt the reading, or <b>Stop</b> to end it.</li>
+          <li>Set the <b>Speed</b> and the <b>Voice</b>. It is one voice in four pitches. Speak in the Dictionary uses the same settings.</li>
         </ol>
-        <p><strong>Coming with the next installer:</strong> the voice is not in the 2.0.1 download yet, so Read Aloud stays silent until the next version is released.</p>
+        <p><strong>Coming with version 2.1.0:</strong> the voice is not in the 2.0.1 download yet.</p>
         <p>This needs the Windows installer, which downloads a local Armenian voice. Word 2016 and later can use it, including LTS and volume-license builds. The text stays on the computer. Classical spelling is read in the new spelling, without changing the document. Mac and Word on the web do not include this voice yet.</p>
         <p>Reading uses the clipboard, so it replaces what you copied before. If the pane says that the text is ready, press <b>Read</b> again. This can happen with a long document.</p>
+      </div>
+    </article>
+
+    <article class="tool" id="dictate">
+      <div>
+        <h3>Dictate</h3>
+        <ol>
+          <li>Put the cursor where the text should appear, and choose <b>Dictate</b> on the Home tab. If the pane asks for it, choose <b>Start</b>.</li>
+          <li>Speak Armenian when Windows shows the microphone in the taskbar. Each phrase appears after a pause of about a second, with punctuation.</li>
+          <li>Choose <b>Stop</b> in the pane. One Undo in Word removes one phrase.</li>
+        </ol>
+        <p><strong>Coming with version 2.1.0:</strong> dictation is not in the 2.0.1 download yet.</p>
+        <p>This needs the Windows installer with <b>Armenian dictation</b> ticked. If you did not tick it, run Setup again. Your speech is recognized on your computer and never saved. The microphone also turns off when you close Word, or after two minutes of silence.</p>
+        <p>In a test with 200 recordings of sentences read aloud, about 10% of the words were wrong, so read the text through. The first start can take up to a minute, because antivirus programs check the program. Starting and stopping use the clipboard, so they replace what you copied before.</p>
       </div>
     </article>
 
@@ -201,9 +216,12 @@
     <h2>Versions</h2>
     <p>The current download is <b>2.0.1</b>. The files are on the <a href="https://github.com/argishtib/ArmWriter-Pro/releases">GitHub releases</a> page.</p>
 
-    <h3>Coming next</h3>
-    <p>These arrive with the next installer. They are not in the 2.0.1 download yet.</p>
+    <h3>Coming next: 2.1.0</h3>
+    <p>The voice, dictation and the new buttons arrive with the next installer. They are not in the 2.0.1 download yet.</p>
     <ul>
+      <li>Dictate: speak Armenian, and the text appears at the cursor in Word. It is an optional choice in the Windows installer.</li>
+      <li>Convert to New and Convert to Old are now in the Orthography menu on the Home tab.</li>
+      <li>The Dictionary tab can also search the dictionaries on Nayiri.com.</li>
       <li>The Windows installer can download optional Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. You choose the families, and Setup downloads only those.</li>
       <li>Read Aloud can speak the selected Armenian text, or the whole document, on Windows. The Windows installer downloads a local voice. The text stays on the computer.</li>
     </ul>
@@ -282,9 +300,10 @@
     <ul>
       <li>Your text stays on your computer. It is not sent to us or to anyone else, and there is no account and no tracking.</li>
       <li>If you use Read Aloud, the Windows installer downloads a local Armenian voice. The text to be spoken stays on your computer.</li>
+      <li>If you dictate, your speech is recognized on your computer. The sound is never saved or sent anywhere. The microphone is on only between Start and Stop, and turns off by itself after two minutes of silence.</li>
       <li>The program and its dictionaries are loaded from GitHub, and Microsoft’s add-in library from Microsoft. Like any website, they see your internet address. When you look up a word, GitHub sees which part of the alphabet was read, but not the word.</li>
       <li>If you choose Armenian fonts in the Windows installer, those font files are downloaded from this website. GitHub then sees that the files were read, and your internet address.</li>
-      <li>The Windows installer also downloads the Armenian voice files from this website. GitHub then sees that those files were read, and your internet address.</li>
+      <li>The Windows installer also downloads the Armenian voice files from this website, and the dictation files from GitHub if you choose dictation. GitHub then sees that those files were read, and your internet address.</li>
       <li>If you search a Nayiri.com dictionary, or click a Nayiri.com link, that one word is sent to Nayiri.com.</li>
       <li>Your word lists and settings are stored on your computer only.</li>
     </ul>

@@ -1,0 +1,29 @@
+# Publishes the speech recognition model that the Windows installer downloads, when a tag such as
+# dictation-model-1 is pushed. It is a release of its own, because it changes much less often than the add-in.
+name: Dictation model
+
+on:
+  push:
+    tags: ["dictation-model-*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Download the model and check it
+        run: node scripts/build-voice.mjs --dictation
+      - name: Publish the files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Not the latest release: the download links of the website lead to the latest one.
+        run: >
+          gh release create "$GITHUB_REF_NAME" --latest=false --title "Armenian dictation model"
+          --notes-file licenses/dictation-model-NOTICE.txt
+          installer/output/voice/dictation/* licenses/dictation-model-NOTICE.txt

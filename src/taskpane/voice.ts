@@ -6,14 +6,13 @@ import {
   speakCommand,
   speechRequest,
   STOP_REQUEST,
-  voiceProtocolUrl,
-  type VoiceCommand,
   type VoiceSpeed,
   type VoiceType,
 } from "../engine/voice/protocol";
 import { captureScope, readScopeText, releaseScope } from "../word/document";
 import { byId, onClick } from "./dom";
 import { t } from "./i18n";
+import { canUseHelper, copyText, launchHelper, makeRoomForPrompt, nextRequestNumber } from "./windowsHelper";
 
 type Perform = (work: () => Promise<string[]>) => Promise<void>;
 
@@ -21,15 +20,12 @@ const SPEED_KEY = "armenian-orthography-voice-speed";
 const VOICE_KEY = "armenian-orthography-voice-type";
 /** Text that waits for a second click is dropped after this time, because the document may have changed. */
 const WAITING_TIME = 60000;
-/** Word asks once whether the pane may open the voice helper. A narrower pane cuts off the Open button. */
-const PROMPT_WIDTH = 500;
 
 let converter: OrthographyConverter | null = null;
 let perform: Perform;
 let setStatus: (message: string) => void;
 /** Prepared text that could not be copied, because reading a long document outlasted the click. */
 let waiting: { payload: string; since: number } | null = null;
-let lastRequest = 0;
 /** The request that Pause and Continue are about. */
 let reading = "";
 let paused = false;
@@ -52,7 +48,7 @@ export function setVoiceConverter(source: OrthographyConverter): void {
 
 export function readAloud(): Promise<void> {
   return perform(async () => {
-    if (!canUseWindowsVoice()) {
+    if (!canUseHelper()) {
       return [t("voiceNeedsWindows")];
     }
     const ready = waiting;
@@ -82,7 +78,7 @@ export function readAloud(): Promise<void> {
 
 export function speakWord(word: string): void {
   void perform(async () => {
-    if (!canUseWindowsVoice()) {
+    if (!canUseHelper()) {
       return [t("voiceNeedsWindows")];
     }
     waiting = null;
@@ -95,13 +91,13 @@ export function speakWord(word: string): void {
 }
 
 export function stopReading(): void {
-  if (!canUseWindowsVoice()) {
+  if (!canUseHelper()) {
     setStatus(t("voiceNeedsWindows"));
     return;
   }
   waiting = null;
   if (!copyText(STOP_REQUEST)) {
-    launchVoice("stop");
+    launchHelper("stop");
   }
   setReading("");
   setStatus(t("voiceStopped"));
@@ -116,7 +112,8 @@ function pauseOrContinue(): void {
   setStatus(paused ? t("voicePaused") : t("voiceReading"));
 }
 
-function setReading(request: string): void {
+/** Without a request there is nothing to pause. */
+export function setReading(request: string): void {
   reading = request;
   byId<HTMLButtonElement>("pause-reading").disabled = !request;
   setPaused(false);
@@ -137,61 +134,15 @@ function preparePayload(text: string): string {
 /** Hands the text to the Windows helper. Returns false if the browser refused to copy it. */
 function speakPayload(payload: string): boolean {
   const command = speakCommand(chosenSpeed());
-  lastRequest = Math.max(Date.now(), lastRequest + 1);
   const voice = byId<HTMLSelectElement>("voice-type").value as VoiceType;
-  const request = speechRequest(command, lastRequest, payload, voice);
+  const request = speechRequest(command, nextRequestNumber(), payload, voice);
   if (!copyText(request)) {
     return false;
   }
   setReading(request);
   makeRoomForPrompt();
-  launchVoice(command);
+  launchHelper(command);
   return true;
-}
-
-function canUseWindowsVoice(): boolean {
-  return Office.context.platform === Office.PlatformType.PC;
-}
-
-/** Widens a narrow pane. Older Word versions cannot do this, and Word ignores more than half its window. */
-function makeRoomForPrompt(): void {
-  if (window.innerWidth >= PROMPT_WIDTH || !canUseWindowsVoice()) {
-    return;
-  }
-  const supported = Office.context.requirements.isSetSupported("TaskPaneApi", "1.1");
-  if (supported) {
-    Office.extensionLifeCycle.taskpane.setWidth(PROMPT_WIDTH);
-  }
-}
-
-function copyText(text: string): boolean {
-  const area = byId<HTMLTextAreaElement>("voice-clipboard");
-  const focused = document.activeElement as HTMLElement | null;
-  area.value = text;
-  area.focus();
-  area.select();
-  try {
-    return document.execCommand("copy");
-  } catch {
-    return false;
-  } finally {
-    area.value = "";
-    if (focused && focused.focus) {
-      focused.focus();
-    }
-  }
-}
-
-function launchVoice(command: VoiceCommand): void {
-  const frame = document.createElement("iframe");
-  frame.style.display = "none";
-  frame.src = voiceProtocolUrl(command);
-  document.body.appendChild(frame);
-  window.setTimeout(() => {
-    if (frame.parentNode) {
-      frame.parentNode.removeChild(frame);
-    }
-  }, 2000);
 }
 
 /* Speed and voice */

@@ -1,6 +1,6 @@
 # ArmWriter Pro
 
-Armenian writing tools for Microsoft Word: spell checker, switch between old and new spelling, hyphenation, dictionary with synonyms, and Armenian read-aloud on Windows. Free and open source.
+Armenian writing tools for Microsoft Word: spell checker, switch between old and new spelling, hyphenation, dictionary with synonyms, and Armenian read-aloud and dictation on Windows. Free and open source.
 
 ## Download
 
@@ -17,7 +17,7 @@ Needs Word 2016 or later, or Microsoft 365, and an internet connection.
 ## Install on Windows in three steps
 
 1. Download `ArmWriterPro-Setup.exe`, save your documents and close Word.
-2. Open the file and follow the steps. No administrator rights are needed. From the next version on, Setup downloads the Armenian voice used by Read Aloud. You can also choose Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. Setup downloads only the families you tick. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**. The installer is not signed with a paid certificate, so Windows does not know its publisher. If your antivirus blocks the file, see [what to do](https://argishtib.github.io/ArmWriter-Pro/#antivirus).
+2. Open the file and follow the steps. No administrator rights are needed. From version 2.1.0 on, which is not released yet, Setup downloads the Armenian voice used by Read Aloud. Tick **Armenian dictation** if you want to dictate (130 MB). You can also choose Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. Setup downloads only the families you tick. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**. The installer is not signed with a paid certificate, so Windows does not know its publisher. If your antivirus blocks the file, see [what to do](https://argishtib.github.io/ArmWriter-Pro/#antivirus).
 3. Start ArmWriter Pro with its shortcut. The buttons appear at the right end of the **Home** tab. If you installed fonts, start Word again first so they appear in the font list.
 
 ![The ArmWriter Pro buttons on the Home tab](site/images/ribbon.png)
@@ -36,7 +36,8 @@ Every tool works on the selected text, or on the whole document if nothing is se
 | **Spell Checker** | Finds misspelled words in either spelling and suggests corrections. Has your own dictionary. |
 | **Hyphenation** | Lets Word break Armenian words at the end of a line, with hidden hyphens. |
 | **Dictionary** | Looks up a word in HySpell or in a Nayiri.com dictionary, and can put a HySpell synonym in your document. HySpell results are in the new orthography unless you turn that off in Settings. |
-| **Read Aloud** | Speaks the selected Armenian text, or the whole document, with a local Windows voice, at a slow, normal or fast speed. Reads numbers, dates and common abbreviations as words. Needs the Windows installer. |
+| **Read Aloud** | Speaks the selected Armenian text, or the whole document, with a local Windows voice, at a slow, normal or fast speed and in four pitches. Can pause. Reads numbers, dates and common abbreviations as words. Needs the Windows installer. |
+| **Dictate** | Writes what you say in Armenian at the cursor, with punctuation. Works without internet. Needs the Windows installer with **Armenian dictation** ticked. |
 
 <img src="site/images/spell-checker.png" width="260" alt="The Spell Checker tab"> <img src="site/images/dictionary.png" width="260" alt="The Dictionary tab">
 
@@ -63,8 +64,10 @@ Limits in older versions:
 
 ## Good to know
 
-- **Privacy:** your text stays on your computer. The program and dictionaries are loaded from GitHub. Looking up a word in HySpell reads one file of several hundred words, so GitHub does not see the word. Searching a Nayiri.com dictionary sends that one word to Nayiri.com. Read Aloud also stays on the computer: the Windows installer adds a local Armenian voice, and the text is not sent to a speech service.
-- **Read Aloud:** the voice comes with the next Windows installer, after 2.0.1. Word 2016 and later, including LTS and volume-license builds, can use it. Mac and Word on the web do not include the voice in this version. The text reaches the voice through the clipboard, so Read, Speak and Stop replace what you copied before. The text stays on the clipboard until you press **Stop** or copy something else, and Windows clipboard history (Win+V), if it is on, can keep a copy. A long document may need a second click on **Read**.
+- **Privacy:** your text stays on your computer. The program and dictionaries are loaded from GitHub. Looking up a word in HySpell reads one file of several hundred words, so GitHub does not see the word. Searching a Nayiri.com dictionary sends that one word to Nayiri.com. Read Aloud also stays on the computer: the Windows installer adds a local Armenian voice, and the text is not sent to a speech service. Dictation recognizes your speech on the computer, and the sound is never saved.
+- **Read Aloud:** the voice comes with the Windows installer from version 2.1.0 on. Word 2016 and later, including LTS and volume-license builds, can use it. Mac and Word on the web do not include the voice in this version. The text reaches the voice through the clipboard, so Read, Speak and Stop replace what you copied before. The text stays on the clipboard until you press **Stop** or copy something else, and Windows clipboard history (Win+V), if it is on, can keep a copy. A long document may need a second click on **Read**.
+- **Dictation:** this comes with the Windows installer from version 2.1.0 on. Press **Dictate** on the Home tab and speak. Each phrase appears after a pause of about a second, and one Undo removes it. The microphone turns off when you press **Stop**, close Word, or are silent for two minutes. In a test with 200 recordings of Armenian sentences read aloud, about 10% of the words were wrong, so read the text through. It needs about 340 MB of memory while it runs. Start and Stop replace what you copied before.
+- **Antivirus programs:** the helper for Read Aloud and dictation, `ArmWriterVoice.exe`, is not signed. Norton checked it for up to a minute at its first start. Another antivirus program may block it.
 - **Spell checker:** it looks at single words. It does not check grammar or notice a typing error that is another real word.
 - **Underlines:** the pane can also underline misspelled words in the document where Word supports it. The Word version used for testing refused this function, so underlines are untested. The list in the pane works everywhere.
 - **Track Changes:** spelling changes are tracked. Tracking is paused while hyphens are added or removed and while text is marked as Armenian, because the words do not change.
@@ -102,8 +105,10 @@ npm run dictionary   # rebuilds data/dictionary.txt from data/hyspell
 npm run spelling     # rebuilds data/spelling from data/hyspell and data/additions
 npm run lexicon      # rebuilds data/lexicon from data/hyspell and Armenian Wiktionary (downloads 40 MB once)
 npm run fonts        # downloads the Armenian fonts the Windows installer can offer; needs Python with fontTools
-npm run voice        # downloads Piper and the Armenian voice, and builds the Windows read-aloud helper
-npm run test:helper  # tests the helper with the real voice; plays sound and uses the clipboard
+npm run voice        # downloads Piper and the Armenian voice, and builds the Windows helper
+node scripts/build-voice.mjs --dictation   # downloads the speech recognition model (130 MB)
+npm run test:helper  # tests Read Aloud with the real voice; plays sound and uses the clipboard
+npm run test:dictation   # tests dictation in a Word of its own, without the microphone; uses the clipboard
 ```
 
 ### Dictionary data
@@ -116,9 +121,11 @@ npm run test:helper  # tests the helper with the real voice; plays sound and use
 
 Every change on `main` is tested and published as the website, with the add-in under `/app`. For a new version with downloads:
 
-1. Set the same version in `package.json` and `manifest.xml` (`2.1.0` and `2.1.0.0`), and update `docs/release-notes.md`.
+1. Set the same version in `package.json` and `manifest.xml` (for example `2.2.0` and `2.2.0.0`), and update `docs/release-notes.md`.
 2. Push the change, and wait until the website is published.
-3. Push a tag with that version, for example `v2.1.0`. The workflow builds the EXE, ZIP and manifest and creates the release.
+3. Push a tag with that version, for example `v2.2.0`. The workflow builds the EXE, ZIP and manifest and creates the release.
+
+The speech recognition model is a release of its own. It is published by pushing the tag `dictation-model-1`. If the model changes, update `DICTATION_FILES` in `scripts/build-voice.mjs`, push a tag with the next number, and change `DictationUrl` in the installer.
 
 To build the downloads on your own computer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and Python with `pip install fonttools==4.62.1`, then run:
 
@@ -127,7 +134,7 @@ npm run build
 npm run downloads
 npm run fonts
 npm run voice
-ISCC /DAppVersion=2.0.1 installer\ArmWriterPro.iss
+ISCC /DAppVersion=2.1.0 installer\ArmWriterPro.iss
 ```
 
 For your own copy at another address, change `url` in `addin.config.json`. The guide and the installer contain the address as well.

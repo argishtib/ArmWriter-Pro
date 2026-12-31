@@ -51,7 +51,7 @@ The Windows installer can download Handjet from the ArmWriter Pro website. The f
 
 ## Piper, eSpeak NG, ONNX Runtime and the Armenian voice
 
-The Windows installer downloads these for Read Aloud. The files are not stored in this repository. They run as separate programs on the computer.
+The Windows installer downloads these for Read Aloud. The files are not stored in this repository. Piper runs as a separate program. Dictation also uses its copy of ONNX Runtime.
 
 - Piper: https://github.com/rhasspy/piper, release `2023.11.14-2`, file `piper_windows_amd64.zip`
   - License: MIT
@@ -67,6 +67,16 @@ The Windows installer downloads these for Read Aloud. The files are not stored i
   - License: GNU GPL version 2
   - Full license text: [licenses/GPL-2.0.txt](licenses/GPL-2.0.txt)
 - The installer copies these license files to `voice\licenses` in the ArmWriter Pro folder.
+
+## NVIDIA Armenian speech recognition
+
+The Windows installer downloads this model if you choose Armenian dictation. The files are not stored in this repository. They are in the release `dictation-model-1`.
+
+- Model: `stt_hy_fastconformer_hybrid_large_pc` by NVIDIA, https://huggingface.co/nvidia/stt_hy_fastconformer_hybrid_large_pc
+- ONNX files by Vana-Labs: https://huggingface.co/Vana-Labs/stt-fastconformer-armenian at commit `ec92cef52199c3874681321b13853e8fe602d23f`
+- License: Creative Commons Attribution 4.0 International
+- Changes: Vana-Labs converted the model to ONNX with 8-bit numbers. ArmWriter Pro changed the format number in `nemo80.onnx` from 10 to 8.
+- Notice, which the installer copies to `voice\licenses`: [licenses/dictation-model-NOTICE.txt](licenses/dictation-model-NOTICE.txt)
 
 ## Not included
 

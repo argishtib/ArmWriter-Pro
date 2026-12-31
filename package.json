@@ -1,6 +1,6 @@
 {
   "name": "armwriter-pro",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "ArmWriter Pro: Armenian orthography switch, spell checker, hyphenation and dictionary for Microsoft Word",
   "private": true,
   "license": "MIT",
@@ -21,6 +21,7 @@
     "site": "node scripts/build-site.mjs",
     "test": "vitest run --config vitest.config.mts",
     "test:helper": "node scripts/test-helper.mjs",
+    "test:dictation": "node scripts/test-dictation.mjs",
     "certs": "office-addin-dev-certs install"
   },
   "dependencies": {

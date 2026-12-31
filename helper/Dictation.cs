@@ -161,8 +161,9 @@ internal static partial class ArmWriterVoice
         }
         typist.ShowState(false);
 
-        // Otherwise the next paste would put the request into the document.
-        Request left = ParseRequest(ReadClipboard() ?? "");
+        // The next paste would put the request into the document. But it has to stay there if nothing was typed:
+        // Norton first runs a new program in isolation, where it cannot reach Word, and then again for real.
+        Request left = typist.Typed ? ParseRequest(ReadClipboard() ?? "") : null;
         if (left != null && left.Id == request.Id)
         {
             ClearClipboard();
@@ -218,6 +219,7 @@ internal sealed class Typist
     private readonly string listening;
     private readonly List<string> waiting = new List<string>();
     private bool continues;
+    private bool shown;
     private int refusedSince;
     private int lastTry;
 
@@ -225,6 +227,9 @@ internal sealed class Typist
     {
         this.listening = listening;
     }
+
+    /// True once Word has taken a phrase.
+    internal bool Typed { get; private set; }
 
     internal bool Waiting
     {
@@ -260,8 +265,15 @@ internal sealed class Typist
     /// Tries to type the phrases that are waiting. The next call tries again if Word cannot take them now.
     internal void Type()
     {
-        if (waiting.Count == 0 || (lastTry != 0 && Environment.TickCount - lastTry < RetryMilliseconds))
+        if ((waiting.Count == 0 && shown) || (lastTry != 0 && Environment.TickCount - lastTry < RetryMilliseconds))
         {
+            return;
+        }
+        if (waiting.Count == 0)
+        {
+            // Word was busy when the dictation started.
+            ShowState(true);
+            lastTry = Environment.TickCount;
             return;
         }
         try
@@ -270,6 +282,7 @@ internal sealed class Typist
             {
                 TypeAtCursor(waiting[0]);
                 waiting.RemoveAt(0);
+                Typed = true;
                 ArmWriterVoice.Trace("typed");
             }
             refusedSince = 0;
@@ -311,6 +324,11 @@ internal sealed class Typist
         try
         {
             SetStatusBar(on ? listening : "");
+            if (!shown)
+            {
+                ArmWriterVoice.Trace("state shown");
+            }
+            shown = true;
         }
         catch (Exception)
         {

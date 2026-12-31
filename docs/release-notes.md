@@ -10,12 +10,16 @@ Needs Word 2016 or later, or Microsoft 365, and an internet connection.
 
 The Windows installer is not signed, so Windows may say "Windows protected your PC". Choose **More info**, then **Run anyway**. After installing, start ArmWriter Pro with its shortcut once each time you start Word.
 
-## Next
+## New in 2.1
+
+- Dictation: press **Dictate** on the Home tab, speak Armenian, and the text appears at the cursor with punctuation. It works without internet, and your speech stays on the computer. Tick **Armenian dictation** in the Windows installer (130 MB).
+- Convert to New and Convert to Old are now in the **Orthography** menu on the Home tab.
+- The Dictionary tab can also search the dictionaries on Nayiri.com.
 
 - The Windows installer can download optional Armenian fonts: Noto Sans Armenian, Noto Serif Armenian and Handjet. You choose the families, and the Ready page lists them before anything is installed.
 - Read Aloud can speak the selected Armenian text, or the whole document, on Windows. The Windows installer downloads a local voice. The text stays on the computer. Word 2016 and later, including LTS builds, can use it. Mac and Word on the web do not include this voice yet.
-- Read Aloud has a slow, normal and fast speed, also used by Speak in the Dictionary. It reads numbers, years, percentages, amounts in drams and common abbreviations as Armenian words.
-- Read, Speak and Stop use the clipboard, so they replace what you copied before.
+- Read Aloud has a slow, normal and fast speed, also used by Speak in the Dictionary, four pitches, and a Pause button. It reads numbers, years, percentages, amounts in drams and common abbreviations as Armenian words.
+- Read Aloud and dictation use the clipboard, so they replace what you copied before.
 
 ## Fixed in 2.0.1
 
@@ -34,6 +38,7 @@ The Windows installer is not signed, so Windows may say "Windows protected your 
 ## Known limits
 
 - Tested in Microsoft 365 on Windows only. Other versions from Word 2016 on are expected to work.
-- Read Aloud has not been tested in Word 2016 or 2019. An antivirus program may block its helper, `ArmWriterVoice.exe`, because it is not signed.
+- In a test with 200 recordings, dictation got about 10% of the words wrong. Read the text through.
+- Read Aloud and dictation have not been tested in Word 2016 or 2019. An antivirus program may block their helper, `ArmWriterVoice.exe`, because it is not signed.
 - The words used for numbers and abbreviations in Read Aloud still have to be checked by a fluent reader.
 - The words added to the HySpell spelling data and the Armenian labels still have to be checked by a fluent reader.

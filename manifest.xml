@@ -5,7 +5,7 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>479e0870-c04f-4784-9d66-4c7580ade72c</Id>
-  <Version>2.0.1.0</Version>
+  <Version>2.1.0.0</Version>
   <ProviderName>ArmWriter Pro</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ArmWriter Pro"/>
@@ -64,37 +64,52 @@
                     <SourceLocation resid="Taskpane.Url"/>
                   </Action>
                 </Control>
-                <Control xsi:type="Button" id="ArmenianOrthography.ConvertNew">
-                  <Label resid="ConvertNew.Label"/>
+                <!-- Word allows six controls in a group, so commands that belong together share a menu. -->
+                <Control xsi:type="Menu" id="ArmenianOrthography.Orthography">
+                  <Label resid="Orthography.Label"/>
                   <Supertip>
-                    <Title resid="ConvertNew.Label"/>
-                    <Description resid="ConvertNew.Tooltip"/>
+                    <Title resid="Orthography.Label"/>
+                    <Description resid="Orthography.Tooltip"/>
                   </Supertip>
                   <Icon>
                     <bt:Image size="16" resid="ConvertNew.16"/>
                     <bt:Image size="32" resid="ConvertNew.32"/>
                     <bt:Image size="80" resid="ConvertNew.80"/>
                   </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>ArmenianOrthography.Taskpane</TaskpaneId>
-                    <SourceLocation resid="ConvertNew.Url"/>
-                  </Action>
-                </Control>
-                <Control xsi:type="Button" id="ArmenianOrthography.ConvertOld">
-                  <Label resid="ConvertOld.Label"/>
-                  <Supertip>
-                    <Title resid="ConvertOld.Label"/>
-                    <Description resid="ConvertOld.Tooltip"/>
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="ConvertOld.16"/>
-                    <bt:Image size="32" resid="ConvertOld.32"/>
-                    <bt:Image size="80" resid="ConvertOld.80"/>
-                  </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>ArmenianOrthography.Taskpane</TaskpaneId>
-                    <SourceLocation resid="ConvertOld.Url"/>
-                  </Action>
+                  <Items>
+                    <Item id="ArmenianOrthography.ConvertNew">
+                      <Label resid="ConvertNew.Label"/>
+                      <Supertip>
+                        <Title resid="ConvertNew.Label"/>
+                        <Description resid="ConvertNew.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="ConvertNew.16"/>
+                        <bt:Image size="32" resid="ConvertNew.32"/>
+                        <bt:Image size="80" resid="ConvertNew.80"/>
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>ArmenianOrthography.Taskpane</TaskpaneId>
+                        <SourceLocation resid="ConvertNew.Url"/>
+                      </Action>
+                    </Item>
+                    <Item id="ArmenianOrthography.ConvertOld">
+                      <Label resid="ConvertOld.Label"/>
+                      <Supertip>
+                        <Title resid="ConvertOld.Label"/>
+                        <Description resid="ConvertOld.Tooltip"/>
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="ConvertOld.16"/>
+                        <bt:Image size="32" resid="ConvertOld.32"/>
+                        <bt:Image size="80" resid="ConvertOld.80"/>
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>ArmenianOrthography.Taskpane</TaskpaneId>
+                        <SourceLocation resid="ConvertOld.Url"/>
+                      </Action>
+                    </Item>
+                  </Items>
                 </Control>
                 <Control xsi:type="Button" id="ArmenianOrthography.CheckSpelling">
                   <Label resid="CheckSpelling.Label"/>
@@ -112,7 +127,6 @@
                     <SourceLocation resid="CheckSpelling.Url"/>
                   </Action>
                 </Control>
-                <!-- Word allows six controls in a group, so both hyphenation commands share a menu. -->
                 <Control xsi:type="Menu" id="ArmenianOrthography.Hyphenation">
                   <Label resid="Hyphenation.Label"/>
                   <Supertip>
@@ -175,6 +189,22 @@
                     <SourceLocation resid="LookUp.Url"/>
                   </Action>
                 </Control>
+                <Control xsi:type="Button" id="ArmenianOrthography.Dictate">
+                  <Label resid="Dictate.Label"/>
+                  <Supertip>
+                    <Title resid="Dictate.Label"/>
+                    <Description resid="Dictate.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Dictate.16"/>
+                    <bt:Image size="32" resid="Dictate.32"/>
+                    <bt:Image size="80" resid="Dictate.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>ArmenianOrthography.Taskpane</TaskpaneId>
+                    <SourceLocation resid="Dictate.Url"/>
+                  </Action>
+                </Control>
               </Group>
             </OfficeTab>
           </ExtensionPoint>
@@ -204,6 +234,9 @@
         <bt:Image id="LookUp.16" DefaultValue="https://localhost:3000/assets/lookup-16.png"/>
         <bt:Image id="LookUp.32" DefaultValue="https://localhost:3000/assets/lookup-32.png"/>
         <bt:Image id="LookUp.80" DefaultValue="https://localhost:3000/assets/lookup-80.png"/>
+        <bt:Image id="Dictate.16" DefaultValue="https://localhost:3000/assets/dictate-16.png"/>
+        <bt:Image id="Dictate.32" DefaultValue="https://localhost:3000/assets/dictate-32.png"/>
+        <bt:Image id="Dictate.80" DefaultValue="https://localhost:3000/assets/dictate-80.png"/>
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://argishtib.github.io/ArmWriter-Pro/"/>
@@ -215,11 +248,13 @@
         <bt:Url id="Hyphenate.Url" DefaultValue="https://localhost:3000/taskpane.html?action=hyphenate"/>
         <bt:Url id="RemoveHyphens.Url" DefaultValue="https://localhost:3000/taskpane.html?action=remove-hyphens"/>
         <bt:Url id="LookUp.Url" DefaultValue="https://localhost:3000/taskpane.html?action=look-up"/>
+        <bt:Url id="Dictate.Url" DefaultValue="https://localhost:3000/taskpane.html?action=dictate"/>
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GetStarted.Title" DefaultValue="ArmWriter Pro"/>
         <bt:String id="Group.Label" DefaultValue="ArmWriter Pro"/>
         <bt:String id="OpenPane.Label" DefaultValue="ArmWriter Pro"/>
+        <bt:String id="Orthography.Label" DefaultValue="Orthography"/>
         <bt:String id="ConvertNew.Label" DefaultValue="Convert to New"/>
         <bt:String id="ConvertOld.Label" DefaultValue="Convert to Old"/>
         <bt:String id="CheckSpelling.Label" DefaultValue="Check Spelling"/>
@@ -230,10 +265,12 @@
         <bt:String id="Hyphenate.Label" DefaultValue="Hyphenate"/>
         <bt:String id="RemoveHyphens.Label" DefaultValue="Remove Hyphens"/>
         <bt:String id="LookUp.Label" DefaultValue="Look Up"/>
+        <bt:String id="Dictate.Label" DefaultValue="Dictate"/>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="GetStarted.Description" DefaultValue="ArmWriter Pro is on the Home tab. Open it to check Armenian spelling, switch orthography, hyphenate, or look up a word."/>
-        <bt:String id="OpenPane.Tooltip" DefaultValue="Open the pane with the orthography switch, spell checker, hyphenation and dictionary."/>
+        <bt:String id="GetStarted.Description" DefaultValue="ArmWriter Pro is on the Home tab. Open it to check Armenian spelling, switch orthography, hyphenate, look up a word, or dictate."/>
+        <bt:String id="OpenPane.Tooltip" DefaultValue="Open the pane with the orthography switch, spell checker, hyphenation, dictionary, read aloud and dictation."/>
+        <bt:String id="Orthography.Tooltip" DefaultValue="Convert Armenian text to the new (reformed) or the old (classical) spelling."/>
         <bt:String id="ConvertNew.Tooltip" DefaultValue="Convert the selected Armenian text, or the whole document, to the new (reformed) spelling."/>
         <bt:String id="ConvertOld.Tooltip" DefaultValue="Convert the selected Armenian text, or the whole document, to the old (classical) spelling."/>
         <bt:String id="CheckSpelling.Tooltip" DefaultValue="Check the Armenian words in the selected text, or in the whole document, and suggest corrections."/>
@@ -241,6 +278,7 @@
         <bt:String id="Hyphenate.Tooltip" DefaultValue="Let Word break Armenian words at the end of a line. The hyphens stay hidden everywhere else."/>
         <bt:String id="RemoveHyphens.Tooltip" DefaultValue="Take the hidden hyphens out of Armenian words."/>
         <bt:String id="LookUp.Tooltip" DefaultValue="Show the meaning and synonyms of the selected Armenian word, or of the word at the cursor."/>
+        <bt:String id="Dictate.Tooltip" DefaultValue="Speak Armenian and see the text at the cursor. Windows only. Your speech stays on this computer."/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

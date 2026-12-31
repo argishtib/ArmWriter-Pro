@@ -3,7 +3,7 @@
 //
 //   npm run site
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildFonts } from "./build-fonts.mjs";
 import { buildVoice } from "./build-voice.mjs";
@@ -30,5 +30,9 @@ cpSync(dist, join(output, "app"), { recursive: true });
 await buildFonts();
 cpSync(join(root, "installer", "output", "fonts"), join(output, "fonts"), { recursive: true });
 await buildVoice();
-cpSync(join(root, "installer", "output", "voice"), join(output, "voice"), { recursive: true });
+// The dictation model is a release on GitHub, because it is too large for the website.
+cpSync(join(root, "installer", "output", "voice"), join(output, "voice"), {
+  recursive: true,
+  filter: (path) => basename(path) !== "dictation",
+});
 console.log("site/_build is ready.");

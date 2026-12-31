@@ -65,6 +65,12 @@
         </svg>
         <span class="tab-label" data-text="tabVoice">Read Aloud</span>
       </button>
+      <button id="tab-dictate" role="tab" aria-controls="panel-dictate" aria-selected="false" aria-label="Dictate" title="Dictate">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+        </svg>
+        <span class="tab-label" data-text="tabDictate">Dictate</span>
+      </button>
     </div>
 
     <div id="panel-voice" role="tabpanel" aria-labelledby="tab-voice" hidden>
@@ -95,6 +101,19 @@
           <button id="stop-reading" data-text="stopReading">Stop</button>
         </div>
         <p class="hint" data-text="voiceClipboardHint"></p>
+      </section>
+    </div>
+
+    <div id="panel-dictate" role="tabpanel" aria-labelledby="tab-dictate" hidden>
+      <section class="card">
+        <h2 data-text="tabDictate">Dictate</h2>
+        <p class="hint" data-text="dictateHint"></p>
+        <div class="row wrap">
+          <button id="dictate" class="primary" data-text="startDictation">Start</button>
+          <button id="stop-dictation" data-text="stopDictation">Stop</button>
+        </div>
+        <p class="hint" data-text="dictatePrivacy"></p>
+        <p class="hint" data-text="dictateClipboardHint"></p>
       </section>
     </div>
 

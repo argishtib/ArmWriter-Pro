@@ -31,6 +31,7 @@ import {
 } from "../word/document";
 import { fetchLexiconJson, LexiconSource, type SourceName } from "../engine/lexicon/source";
 import { Lexicon } from "../engine/lexicon/lexicon";
+import { bindDictate, startDictation } from "./dictate";
 import { bindDictionary, lookUpInDocument, refreshDictionary, renderDictionary } from "./dictionary";
 import { byId, onClick } from "./dom";
 import { bindSpelling, checkSpelling, closeSpelling, renderPersonalWords, renderSpelling, setPairWords } from "./spelling";
@@ -87,7 +88,7 @@ const ACTION_BUTTONS = [
   "read-aloud",
 ];
 
-const TABS = ["orthography", "spelling", "hyphenation", "dictionary", "voice"] as const;
+const TABS = ["orthography", "spelling", "hyphenation", "dictionary", "voice", "dictate"] as const;
 
 const TAB_LABELS: Record<(typeof TABS)[number], TextKey> = {
   orthography: "tabOrthography",
@@ -95,6 +96,7 @@ const TAB_LABELS: Record<(typeof TABS)[number], TextKey> = {
   hyphenation: "tabHyphenation",
   dictionary: "tabDictionary",
   voice: "tabVoice",
+  dictate: "tabDictate",
 };
 
 const ACTIONS: Record<string, () => Promise<void>> = {
@@ -104,6 +106,7 @@ const ACTIONS: Record<string, () => Promise<void>> = {
   hyphenate: () => onTab("hyphenation", hyphenate),
   "remove-hyphens": () => onTab("hyphenation", removeHyphens),
   "look-up": () => onTab("dictionary", lookUpInDocument),
+  dictate: () => onTab("dictate", async () => startDictation()),
 };
 
 Office.onReady(async () => {
@@ -112,6 +115,7 @@ Office.onReady(async () => {
   loadSpellPrefs();
   bindUi();
   bindVoice(perform, setStatus);
+  bindDictate(setStatus);
   customList = loadCustomList();
   renderCustomList();
   setBusy(true);

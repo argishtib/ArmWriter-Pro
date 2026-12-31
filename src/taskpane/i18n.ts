@@ -105,6 +105,34 @@ const texts = {
     en: "Read aloud needs the Windows installer of ArmWriter Pro. It is not available on Mac or Word on the web.",
     hy: "Բարձրաձայն կարդալու համար պետք է ArmWriter Pro-ի Windows տեղադրիչը։ Այն չի աշխատում Mac-ում կամ Word on the web-ում։",
   },
+  tabDictate: { en: "Dictate", hy: "Թելադրել" },
+  dictateHint: {
+    en: "Put the cursor in the document, choose Start and speak Armenian. Each phrase appears at the cursor after a short pause, with punctuation. Undo in Word removes a phrase.",
+    hy: "Կուրսորը դրեք փաստաթղթում, սեղմեք «Սկսել» և խոսեք հայերեն։ Յուրաքանչյուր արտահայտություն կարճ դադարից հետո կետադրությամբ հայտնվում է կուրսորի տեղում։ Word-ի Undo հրամանը հեռացնում է այն։",
+  },
+  dictatePrivacy: {
+    en: "Your speech stays on this computer and is not saved. The microphone turns off when you choose Stop, when you close Word, or after two minutes of silence.",
+    hy: "Ձեր խոսքը մնում է այս համակարգչում և չի պահպանվում։ Խոսափողն անջատվում է, երբ սեղմում եք «Կանգնեցնել», փակում եք Word-ը կամ երկու րոպե չեք խոսում։",
+  },
+  dictateClipboardHint: {
+    en: "Start and Stop use the clipboard, so they replace what you copied before.",
+    hy: "«Սկսել» և «Կանգնեցնել» կոճակներն օգտագործում են սեղմատախտակը, ուստի նախկինում պատճենածը փոխարինվում է։",
+  },
+  startDictation: { en: "Start", hy: "Սկսել" },
+  stopDictation: { en: "Stop", hy: "Կանգնեցնել" },
+  dictateStarted: {
+    en: "Dictation was started. You can speak when Windows shows the microphone in the taskbar. The first start can take up to a minute, because antivirus programs check it. If nothing happens, run the Windows installer again and choose Armenian dictation.",
+    hy: "Թելադրությունը գործարկվեց։ Կարող եք խոսել, երբ Windows-ի խնդրագոտում երևա խոսափողը։ Առաջին անգամ դա կարող է տևել մինչև մեկ րոպե, քանի որ հակավիրուսային ծրագիրը ստուգում է այն։ Եթե ոչինչ տեղի չունենա, նորից գործարկեք Windows-ի տեղադրիչը և ընտրեք հայերեն թելադրությունը։",
+  },
+  dictatePressStart: { en: "Choose Start to turn on the microphone.", hy: "Խոսափողը միացնելու համար սեղմեք «Սկսել»։" },
+  dictateStopped: {
+    en: "Dictation was stopped. The last words can still appear.",
+    hy: "Թելադրությունը կանգնեցվեց։ Վերջին բառերը դեռ կարող են հայտնվել։",
+  },
+  dictateNeedsWindows: {
+    en: "Dictation needs the Windows installer of ArmWriter Pro. It is not available on Mac or Word on the web.",
+    hy: "Թելադրելու համար պետք է ArmWriter Pro-ի Windows տեղադրիչը։ Այն չի աշխատում Mac-ում կամ Word on the web-ում։",
+  },
   dictionaryChoice: { en: "Dictionary", hy: "Բառարան" },
   dictHyspell: {
     en: "HySpell - Small dictionary (Western Armenian)",
@@ -290,6 +318,10 @@ let language: Language = "en";
 export function initLanguage(hostLanguage: string | undefined): Language {
   const saved = localStorage.getItem(STORAGE_KEY);
   language = saved === "en" || saved === "hy" ? saved : /^hy/i.test(hostLanguage ?? "") ? "hy" : "en";
+  return language;
+}
+
+export function currentLanguage(): Language {
   return language;
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chunkSpeech, convertSpeechSpelling, prepareSpeechText, speechPayload } from "../src/engine/voice/prepare";
 import { normalizeSpeech, numberWords, ordinalWords } from "../src/engine/voice/normalize";
-import { parseVoiceProtocol, speakCommand, voiceProtocolUrl } from "../src/engine/voice/protocol";
+import { dictationRequest, parseVoiceProtocol, speakCommand, voiceProtocolUrl } from "../src/engine/voice/protocol";
 import { createTestConverter } from "./helpers";
 import { sentences } from "./sentences";
 
@@ -183,12 +183,16 @@ describe("voice protocol", () => {
     expect(parseVoiceProtocol(url)).toBeNull();
   });
 
-  it.each(["speak-slow", "speak-fast"])("accepts %s", (command) => {
+  it.each(["speak-slow", "speak-fast", "dictate"])("accepts %s", (command) => {
     expect(parseVoiceProtocol(`armwriter-voice:${command}`)).toBe(command);
   });
 
   it("has one command for each speed", () => {
     expect([speakCommand("slow"), speakCommand("normal"), speakCommand("fast")]).toEqual(["speak-slow", "speak", "speak-fast"]);
+  });
+
+  it("asks for a dictation in one line", () => {
+    expect(dictationRequest(5, "hy")).toBe("armwriter-voice:dictate#5#hy");
   });
 
   it("builds protocol URLs", () => {

@@ -3,19 +3,23 @@
 ;   npm run downloads
 ;   npm run fonts
 ;   npm run voice
-;   ISCC /DAppVersion=2.0.1 installer\ArmWriterPro.iss
+;   ISCC /DAppVersion=2.1.0 installer\ArmWriterPro.iss
 ;
 ; It installs for the current user only, so it needs no administrator rights. The add-in itself is
 ; a web page: this puts its manifest on the computer and tells Word where the manifest is.
-; Optional Armenian fonts are downloaded from the website during setup.
+; Optional Armenian fonts are downloaded from the website during setup, and the optional speech
+; recognition model for dictation from its own release on GitHub.
 
 #ifndef AppVersion
-  #error Give the version, for example: ISCC /DAppVersion=2.0.1 installer\ArmWriterPro.iss
+  #error Give the version, for example: ISCC /DAppVersion=2.1.0 installer\ArmWriterPro.iss
 #endif
 #define Site "https://argishtib.github.io/ArmWriter-Pro/"
 #define AddInId "479e0870-c04f-4784-9d66-4c7580ade72c"
 #define FontUrl Site + "fonts/"
 #define VoiceUrl Site + "voice/"
+#ifndef DictationUrl
+  #define DictationUrl "https://github.com/argishtib/ArmWriter-Pro/releases/download/dictation-model-1/"
+#endif
 
 #include "output\fonts.generated.iss"
 #ifndef FontHashesReady
@@ -87,6 +91,14 @@ en.VoiceDownloadDesc=Setup is downloading the voice used by Read Aloud.
 hy.VoiceDownloadDesc=Տեղադրումը ներբեռնում է բարձրաձայն կարդալու ձայնը։
 en.VoiceFailed=The Armenian voice could not be downloaded. ArmWriter Pro will still be installed, but Read Aloud will not work until you run Setup again.
 hy.VoiceFailed=Հայերեն ձայնը չհաջողվեց ներբեռնել։ ArmWriter Pro-ն, այնուամենայնիվ, կտեղադրվի, բայց բարձրաձայն կարդալը չի աշխատի, մինչև նորից չգործարկեք տեղադրումը։
+en.DictationTask=Armenian dictation: speak, and the text appears in Word (downloads 130 MB)
+hy.DictationTask=Հայերեն թելադրություն. խոսեք, և տեքստը կհայտնվի Word-ում (ներբեռնում է 130 ՄԲ)
+en.DictationDownload=Downloading Armenian dictation
+hy.DictationDownload=Ներբեռնվում է հայերեն թելադրությունը
+en.DictationDownloadDesc=Setup is downloading the speech recognition model. Your speech will stay on this computer.
+hy.DictationDownloadDesc=Տեղադրումը ներբեռնում է խոսքի ճանաչման մոդելը։ Ձեր խոսքը կմնա այս համակարգչում։
+en.DictationFailed=Armenian dictation could not be downloaded. ArmWriter Pro will still be installed. To add dictation later, run Setup again.
+hy.DictationFailed=Հայերեն թելադրությունը չհաջողվեց ներբեռնել։ ArmWriter Pro-ն, այնուամենայնիվ, կտեղադրվի։ Թելադրությունն ավելացնելու համար ավելի ուշ նորից գործարկեք տեղադրումը։
 en.FontsNeedChoice=Choose at least one font family, or clear Install Armenian fonts for Word.
 hy.FontsNeedChoice=Ընտրեք առնվազն մեկ տառատեսակ, կամ հանեք «Տեղադրել հայերեն տառատեսակներ Word-ի համար» նշումը։
 en.FontsOldWindows=This version of Windows cannot install fonts for one user. ArmWriter Pro will still be installed.
@@ -106,6 +118,7 @@ hy.FinishedFonts=ArmWriter Pro-ն տեղադրված է։%n%nԿրկին բացե
 
 [Tasks]
 Name: "desktop"; Description: "{cm:DesktopShortcut}"
+Name: "dictation"; Description: "{cm:DictationTask}"; Flags: unchecked
 
 [Files]
 Source: "output\manifest.xml"; DestDir: "{app}"; Flags: ignoreversion
@@ -117,6 +130,11 @@ Source: "output\voice\GPL-2.0.txt"; DestDir: "{app}\voice\licenses"; Flags: igno
 Source: "output\voice\onnxruntime-LICENSE.txt"; DestDir: "{app}\voice\licenses"; Flags: ignoreversion
 Source: "{tmp}\hy_AM-gor-medium.onnx"; DestDir: "{app}\voice"; Flags: external ignoreversion; Check: VoiceReady
 Source: "{tmp}\hy_AM-gor-medium.onnx.json"; DestDir: "{app}\voice"; Flags: external ignoreversion; Check: VoiceReady
+Source: "output\voice\dictation-model-NOTICE.txt"; DestDir: "{app}\voice\licenses"; Flags: ignoreversion
+Source: "{tmp}\vocab.txt"; DestDir: "{app}\voice\dictation"; Flags: external ignoreversion skipifsourcedoesntexist; Tasks: dictation
+Source: "{tmp}\nemo80.onnx"; DestDir: "{app}\voice\dictation"; Flags: external ignoreversion skipifsourcedoesntexist; Tasks: dictation
+Source: "{tmp}\encoder-model.int8.onnx"; DestDir: "{app}\voice\dictation"; Flags: external ignoreversion skipifsourcedoesntexist; Tasks: dictation
+Source: "{tmp}\decoder_joint-model.int8.onnx"; DestDir: "{app}\voice\dictation"; Flags: external ignoreversion skipifsourcedoesntexist; Tasks: dictation
 Source: "output\ArmWriter Pro.docx"; DestDir: "{app}"; Attribs: readonly; Flags: ignoreversion overwritereadonly uninsremovereadonly
 Source: "{tmp}\NotoSansArmenian-Regular.ttf"; DestDir: "{userfonts}"; FontInstall: "Noto Sans Armenian"; Flags: external ignoreversion onlyifdoesntexist uninsneveruninstall; Check: FontReadyNotoSans
 Source: "{tmp}\NotoSansArmenian-Bold.ttf"; DestDir: "{userfonts}"; FontInstall: "Noto Sans Armenian Bold"; Flags: external ignoreversion onlyifdoesntexist uninsneveruninstall; Check: FontReadyNotoSans
@@ -164,6 +182,7 @@ var
   FontsList: TNewCheckListBox;
   DownloadPage: TDownloadWizardPage;
   VoiceDownloadPage: TDownloadWizardPage;
+  DictationDownloadPage: TDownloadWizardPage;
   FontsReady: array[0..2] of Boolean;
   FontsInstalled: Boolean;
   FontsFailed: String;
@@ -172,6 +191,7 @@ var
 
 function DownloadChosenFonts(): Boolean; forward;
 function DownloadVoice(): Boolean; forward;
+function DownloadDictation(): Boolean; forward;
 
 { Word 2016, 2019, 2021, 2024 and Microsoft 365 are all version 16. }
 function IsWordSupported(): Boolean;
@@ -293,6 +313,8 @@ begin
   DownloadPage.ShowBaseNameInsteadOfUrl := True;
   VoiceDownloadPage := CreateDownloadPage(CustomMessage('VoiceDownload'), CustomMessage('VoiceDownloadDesc'), nil);
   VoiceDownloadPage.ShowBaseNameInsteadOfUrl := True;
+  DictationDownloadPage := CreateDownloadPage(CustomMessage('DictationDownload'), CustomMessage('DictationDownloadDesc'), nil);
+  DictationDownloadPage.ShowBaseNameInsteadOfUrl := True;
 end;
 
 function DownloadVoice(): Boolean;
@@ -323,6 +345,52 @@ begin
     end;
   finally
     VoiceDownloadPage.Hide;
+  end;
+end;
+
+{ An update keeps the files that are installed already. Returns 1 if the file has to be downloaded. }
+function AddDictationFile(const FileName, Hash: String): Integer;
+var
+  Installed: String;
+begin
+  Result := 1;
+  Installed := ExpandConstant('{app}\voice\dictation\') + FileName;
+  if FileExists(Installed) then
+    if CompareText(GetSHA256OfFile(Installed), Hash) = 0 then
+      Result := 0;
+  if Result = 1 then
+    DictationDownloadPage.Add('{#DictationUrl}' + FileName, FileName, Hash);
+end;
+
+function DownloadDictation(): Boolean;
+var
+  Count: Integer;
+begin
+  Result := True;
+  if not WizardIsTaskSelected('dictation') then
+    Exit;
+  DictationDownloadPage.Clear;
+  Count := AddDictationFile('vocab.txt', '{#Hash_vocab_txt}');
+  Count := Count + AddDictationFile('nemo80.onnx', '{#Hash_nemo80_onnx}');
+  Count := Count + AddDictationFile('decoder_joint-model.int8.onnx', '{#Hash_decoder_joint_model_int8_onnx}');
+  Count := Count + AddDictationFile('encoder-model.int8.onnx', '{#Hash_encoder_model_int8_onnx}');
+  if Count = 0 then
+    Exit;
+  DictationDownloadPage.Show;
+  try
+    try
+      DictationDownloadPage.Download;
+    except
+      if DictationDownloadPage.AbortedByUser then
+        Result := False
+      else
+      begin
+        Log(GetExceptionMessage);
+        SuppressibleMsgBox(CustomMessage('DictationFailed'), mbInformation, MB_OK, IDOK);
+      end;
+    end;
+  finally
+    DictationDownloadPage.Hide;
   end;
 end;
 
@@ -371,6 +439,8 @@ begin
     Result := DownloadChosenFonts();
     if Result then
       Result := DownloadVoice();
+    if Result then
+      Result := DownloadDictation();
   end;
 end;
 

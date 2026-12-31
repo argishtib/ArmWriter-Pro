@@ -27,7 +27,7 @@ describe("manifest for a web address", () => {
 
   it("has a ribbon button for every action, with its text and icons", () => {
     const actions = [...template.matchAll(/\?action=([\w-]+)/g)].map((match) => match[1]);
-    expect(actions).toEqual(["convert-new", "convert-old", "check-spelling", "hyphenate", "remove-hyphens", "look-up"]);
+    expect(actions).toEqual(["convert-new", "convert-old", "check-spelling", "hyphenate", "remove-hyphens", "look-up", "dictate"]);
     // Word shows at most six controls of an add-in on the Home tab.
     expect(template.match(/<Control /g)).toHaveLength(6);
     for (const name of ["ArmWriter Pro", "<Id>479e0870-c04f-4784-9d66-4c7580ade72c</Id>", '<Set Name="WordApi"/>']) {

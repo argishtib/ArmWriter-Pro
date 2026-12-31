@@ -1,0 +1,18 @@
+Armenian speech recognition model for ArmWriter Pro dictation
+
+Model:    stt_hy_fastconformer_hybrid_large_pc
+Author:   NVIDIA
+Source:   https://huggingface.co/nvidia/stt_hy_fastconformer_hybrid_large_pc
+License:  Creative Commons Attribution 4.0 International (CC BY 4.0)
+          https://creativecommons.org/licenses/by/4.0/legalcode
+
+ONNX files made from this model by Vana-Labs, under the same license:
+          https://huggingface.co/Vana-Labs/stt-fastconformer-armenian
+          commit ec92cef52199c3874681321b13853e8fe602d23f
+
+Changes
+- By Vana-Labs: converted to the ONNX format and reduced to 8-bit numbers.
+- By ArmWriter Pro: the format number inside nemo80.onnx was set from 10 to 8, so that the ONNX Runtime
+  delivered with Piper reads the file. The other files are unchanged.
+
+The model is provided as is, without warranties. NVIDIA and Vana-Labs do not endorse ArmWriter Pro.

@@ -165,6 +165,7 @@ try {
   let run = dictate(both);
   check("the microphone is on before the model is loaded", await waitForTrace(run.pid, "listening"));
   check("types each phrase after its pause", await waitForPhrases(run, 2));
+  check("shows its state in the status bar", has(run.pid, "state shown"));
   check("goes on listening", !trace(run.pid).some((step) => step.what.startsWith("ending")));
   const stopped = Date.now();
   await stop(run);
@@ -177,9 +178,10 @@ try {
   check("the model loads within 10 seconds", at("model ready") - at("listening") < 10000, `${at("model ready") - at("listening")} ms`);
   check("removes the requests from the clipboard", readClipboard() === "");
   check("marks the text as Armenian", (await word("$doc.Content.LanguageID")) === "1067");
+  const phrase = /^[^։]+։/.exec(text)?.[0];
   await word("[void]$doc.Undo(1)");
   text = await documentText();
-  check("one Undo removes the last phrase only", share(sentences[0], text) > 0.8 && share(sentences[1], text) < 0.5, text.trim());
+  check("one Undo removes the last phrase only", text.trim() === phrase, text.trim());
 
   await setDocument("Առաջին երկրորդ", 0, 6);
   run = dictate(one, "hy");
@@ -241,14 +243,14 @@ try {
 
   run = dictate(both);
   await waitForPhrases(run, 1);
-  await word("$doc.Saved = $true; $doc = $null; $app.Quit(0); $app = $null; [GC]::Collect(); [GC]::WaitForPendingFinalizers()");
+  await word("$doc.Saved = $true; $doc = $null; $app.Quit([ref]0); $app = $null; [GC]::Collect(); [GC]::WaitForPendingFinalizers()");
   await run.done;
   check("ends when Word is closed", run.code === 0 && has(run.pid, "ending: Word was closed"));
   await sleep(5000);
   const left = spawnSync("tasklist", ["/FI", `PID eq ${wordProcess}`], { encoding: "utf8" }).stdout;
   check("and lets Word close", !left.includes("WINWORD"));
 } finally {
-  await word("if ($app) { $doc.Saved = $true; $app.Quit(0) }").catch(() => undefined);
+  await word("if ($app) { $doc.Saved = $true; $app.Quit([ref]0) }").catch(() => undefined);
   word.end();
   if (existsSync(sounds)) {
     rmSync(sounds, { recursive: true, force: true });

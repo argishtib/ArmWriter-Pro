@@ -175,14 +175,14 @@ button:focus, input:focus, select:focus, textarea:focus {
 .tabs { display: flex; flex-wrap: nowrap; background: #f3e7d4; padding: 0 12px; border-bottom: 1px solid #e2d5c3; }
 
 .tabs button {
-  /* Internet Explorer adds the padding to a flex-basis of 20%, but not to the width. */
+  /* Internet Explorer adds the padding to a flex-basis in percent, but not to the width. */
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   flex: 0 0 auto;
   box-sizing: border-box;
-  width: 20%;
+  width: 16.66%;
   padding: 10px 4px;
   border: 0;
   border-bottom: 3px solid transparent;
