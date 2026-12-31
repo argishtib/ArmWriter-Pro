@@ -166,8 +166,8 @@
       hy: "<b>Settings</b> բացելու համար սեղմեք վահանակի վերևի աջ անկյունի ատամնանիվը։ Այնտեղ կարող եք ընտրել տեքստի ուղղագրությունը, բաց թողնել հավանական անունները և միացնել կամ անջատել փաստաթղթի ընդգծումները, եթե ձեր Word-ը կարող է դրանք ցույց տալ։",
     },
     spellRed: {
-      en: "Does Word underline every Armenian word in red? It is checking them as English. Choose <b>Mark the text as Armenian</b> to stop that. This button needs a recent version of Microsoft 365. If Word then offers proofing tools for Armenian, you can choose <b>Don’t show again</b>.",
-      hy: "Word-ը կարմիրով ընդգծո՞ւմ է ամեն հայերեն բառ։ Այն դրանք ստուգում է որպես անգլերեն։ Դա դադարեցնելու համար ընտրեք <b>Mark the text as Armenian</b>։ Այս կոճակի համար պետք է Microsoft 365-ի նոր տարբերակ։ Եթե Word-ը հետո առաջարկում է հայերենի ստուգման գործիքներ, կարող եք ընտրել <b>Don’t show again</b>։",
+      en: "Does Word underline every Armenian word in red? It is checking them as English. Choose <b>Mark the text as Armenian</b> to stop that. This button needs a recent version of Word on Windows or on a Mac. If Word then offers proofing tools for Armenian, you can choose <b>Don’t show again</b>.",
+      hy: "Word-ը կարմիրով ընդգծո՞ւմ է ամեն հայերեն բառ։ Այն դրանք ստուգում է որպես անգլերեն։ Դա դադարեցնելու համար ընտրեք <b>Mark the text as Armenian</b>։ Այս կոճակի համար պետք է Word-ի նոր տարբերակ Windows-ում կամ Mac-ում։ Եթե Word-ը հետո առաջարկում է հայերենի ստուգման գործիքներ, կարող եք ընտրել <b>Don’t show again</b>։",
     },
     spellLimit: {
       en: "The checker looks at single words. It does not check grammar, and it does not notice a typing error that happens to be another real word.",
@@ -280,8 +280,9 @@
     wordTitle: { en: "Supported versions of Word", hy: "Word-ի աջակցվող տարբերակներ" },
     colStatus: { en: "Status", hy: "Կարգավիճակ" },
     colKnow: { en: "Good to know", hy: "Իմանալու բան" },
+    row2024: { en: "Word 2024 on Windows", hy: "Word 2024 Windows-ում" },
     row365: { en: "Microsoft 365 on Windows", hy: "Microsoft 365 Windows-ում" },
-    row2024: { en: "Word 2024 and 2021 on Windows", hy: "Word 2024 և 2021 Windows-ում" },
+    row2021: { en: "Word 2021 on Windows", hy: "Word 2021 Windows-ում" },
     row2019: { en: "Word 2019 and 2016 on Windows", hy: "Word 2019 և 2016 Windows-ում" },
     rowMac: { en: "Word on Mac, 2016 or later", hy: "Word Mac-ում, 2016 կամ ավելի նոր" },
     row2013: { en: "Word 2013 and earlier", hy: "Word 2013 և ավելի հին" },
@@ -289,13 +290,13 @@
     tested: { en: "Tested", hy: "Փորձարկված" },
     expected: { en: "Expected to work, not tested", hy: "Պետք է աշխատի, չի փորձարկվել" },
     unsupported: { en: "Not supported", hy: "Չի աջակցվում" },
-    know365: {
+    know2024: {
       en: "Everything on this page was tested here, except underlines in the document, which this version did not show.",
       hy: "Այս էջի ամեն ինչ փորձարկվել է այստեղ, բացի փաստաթղթի ընդգծումներից, որոնք այս տարբերակը ցույց չտվեց։",
     },
-    know2024: {
-      en: "No <b>Mark the text as Armenian</b> button.",
-      hy: "Չկա <b>Mark the text as Armenian</b> կոճակ։",
+    know365: {
+      en: "Underlines in the document may appear here. This version has not been tested.",
+      hy: "Փաստաթղթի ընդգծումները կարող են երևալ այստեղ։ Այս տարբերակը չի փորձարկվել։",
     },
     know2019: {
       en: "Slower in long documents. Footnotes may be left unchanged. In Word 2016, select the whole word before <b>Look Up</b>, and open the pane from <b>Insert &gt; My Add-ins</b> if there are no buttons.",

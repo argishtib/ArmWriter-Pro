@@ -47,8 +47,9 @@ Formatting, comments, tables and footnotes are kept, and Undo reverses a change.
 
 | Word | Status |
 | --- | --- |
-| Microsoft 365 on Windows | Tested (build 16.0.20625) |
-| Word 2024 and 2021 on Windows | Expected to work, not tested |
+| Word 2024 on Windows | Tested (build 16.0.20625) |
+| Microsoft 365 on Windows | Expected to work, not tested |
+| Word 2021 on Windows | Expected to work, not tested |
 | Word 2019 and 2016 on Windows | Expected to work, not tested. The pane was tested in the Internet Explorer 11 engine these versions can use, with a stand-in for Word. |
 | Word on Mac, 2016 or later | Expected to work, not tested |
 | Word on the web | Expected to work, not tested |
@@ -60,7 +61,7 @@ Limits in older versions:
 - Word 2016 may not show the ribbon buttons. Open the pane from **Insert > My Add-ins** instead.
 - Word 2016 cannot tell where the cursor is, or when a selection starts inside a word. Select whole words.
 - Word 2016 and 2019 change words one at a time, which is slower in long documents.
-- **Mark the text as Armenian** needs WordApiDesktop 1.3, which came to Microsoft 365 in 2025.
+- **Mark the text as Armenian** needs WordApiDesktop 1.3. This was tested in Word 2024 on Windows. Microsoft 365 on Windows and Word on Mac from 2025 on also have it.
 
 ## Good to know
 

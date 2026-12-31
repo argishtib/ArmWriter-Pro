@@ -37,7 +37,7 @@ The Windows installer is not signed, so Windows may say "Windows protected your 
 
 ## Known limits
 
-- Tested in Microsoft 365 on Windows only. Other versions from Word 2016 on are expected to work.
+- Tested in Word 2024 on Windows. Other versions from Word 2016 on, including Microsoft 365, are expected to work.
 - In a test with 200 recordings, dictation got about 10% of the words wrong. Read the text through.
 - Read Aloud and dictation have not been tested in Word 2016 or 2019. An antivirus program may block their helper, `ArmWriterVoice.exe`, because it is not signed.
 - The words used for numbers and abbreviations in Read Aloud still have to be checked by a fluent reader.
