@@ -3,6 +3,7 @@ import { lexiconKey } from "../engine/lexicon/lexicon";
 import type { Planner } from "../engine/plan";
 import { editScope } from "./document";
 import { countMatches, searchable, swapWord } from "./rangeEdits";
+import { forgetRange, rememberRange, releaseRange } from "./tracked";
 
 /** A word in the document, remembered while the user clicks elsewhere. */
 export interface CapturedWord {
@@ -102,16 +103,14 @@ export async function captureWord(): Promise<FoundWord | null> {
     if (range) {
       context.trackedObjects.add(range);
       await context.sync();
+      rememberRange(range);
     }
     return { word: plainWord(word), captured: range ? { word: plainWord(word), range } : null };
   });
 }
 
 export async function releaseWord({ range }: CapturedWord): Promise<void> {
-  await Word.run(range, async (context) => {
-    context.trackedObjects.remove(range);
-    await context.sync();
-  });
+  await releaseRange(range);
 }
 
 /** Puts `replacement` in place of the word, with its capitals, and remembers the new word instead. */
@@ -148,6 +147,8 @@ export async function replaceCapturedWord(
     context.trackedObjects.add(inserted);
     context.trackedObjects.remove(range);
     await context.sync();
+    forgetRange(range);
+    rememberRange(inserted);
     captured.range = inserted;
     captured.word = next;
     return "replaced";

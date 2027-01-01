@@ -10,7 +10,7 @@ import {
   captureScope,
   editScope,
   isRefused,
-  readDocumentText,
+  readScopeText,
   releaseScope,
   type DocumentScope,
   type EditOptions,
@@ -18,7 +18,8 @@ import {
 } from "../word/document";
 import { selectWord } from "../word/selectWord";
 import { canSetLanguage, markAsArmenian } from "../word/proofingLanguage";
-import { Underlines } from "../word/underlines";
+import { Underlines, type UnderlineRequest } from "../word/underlines";
+import { fetchWithTimeout } from "../fetchTimeout";
 import { add, addButton, byId, onClick } from "./dom";
 import { t } from "./i18n";
 
@@ -28,6 +29,7 @@ interface Helpers {
   editOptions: (extra?: EditOptions) => EditOptions;
   notesOf: (result: EditResult) => string[];
   setStatus: (message: string) => void;
+  ensureConverter?: () => Promise<unknown>;
 }
 
 interface Session {
@@ -50,8 +52,7 @@ let pairWords: string[] = [];
 let session: Session | null = null;
 const underlines = new Underlines(onUnderlineAction);
 
-export function bindSpelling(orthography: OrthographyConverter, shared: Helpers): void {
-  converter = orthography;
+export function bindSpelling(shared: Helpers): void {
   helpers = shared;
   onClick("spell-replace", () => void replace(false));
   onClick("spell-replace-all", () => void replace(true));
@@ -73,6 +74,10 @@ export function bindSpelling(orthography: OrthographyConverter, shared: Helpers)
   renderPersonalWords();
 }
 
+export function setSpellingConverter(orthography: OrthographyConverter): void {
+  converter = orthography;
+}
+
 export function setPairWords(words: string[]): void {
   pairWords = words;
   checker?.setAccepted(personalWords.concat(pairWords));
@@ -91,7 +96,7 @@ async function loadChecker(): Promise<SpellingChecker> {
 }
 
 async function loadDictionary(name: Spelling): Promise<SpellingDictionary> {
-  const response = await fetch(`data/spelling/${name}.txt`);
+  const response = await fetchWithTimeout(`data/spelling/${name}.txt`);
   if (!response.ok) {
     throw new Error(`${name}: ${response.status}`);
   }
@@ -101,40 +106,59 @@ async function loadDictionary(name: Spelling): Promise<SpellingDictionary> {
 export function checkSpelling(): Promise<void> {
   return helpers.perform(async () => {
     await closeSpelling();
-    const ready = await loadChecker();
+    // The spelling files are large, so they download while the document is read.
+    const loading = (async () => {
+      if (helpers.ensureConverter) {
+        await helpers.ensureConverter();
+      }
+      return loadChecker();
+    })();
     const choice = byId<HTMLSelectElement>("spell-variant").value;
-    const spelling = choice === "auto" ? detectSpelling(await readDocumentText()) : (choice as Spelling);
     const skipNames = byId<HTMLInputElement>("spell-names").checked;
     const scope = await captureScope();
-    const review = new SpellingReview(ready, { spelling, skipNames });
-    const result = await editScope(scope, review.scan, helpers.editOptions({ readOnly: true }));
-    const lines = [t(spelling === "reformed" ? "checkedNew" : "checkedOld")];
-    const names = review.names > 0 ? [t("namesSkipped", { n: review.names })] : [];
-    const notes = result.cancelled ? [t("checkStopped")] : [];
-    if (!review.current) {
+    try {
+      const [ready, text] = await Promise.all([loading, choice === "auto" ? readScopeText(scope) : Promise.resolve("")]);
+      const spelling = choice === "auto" ? detectSpelling(text) : (choice as Spelling);
+      const review = new SpellingReview(ready, { spelling, skipNames });
+      const result = await editScope(scope, review.scan, helpers.editOptions({ readOnly: true }));
+      const lines = [t(spelling === "reformed" ? "checkedNew" : "checkedOld")];
+      const names = review.names > 0 ? [t("namesSkipped", { n: review.names })] : [];
+      const notes = result.cancelled ? [t("checkStopped")] : [];
+      if (!review.current) {
+        await releaseScope(scope);
+        return [...lines, t("noMistakes"), ...names, ...notes];
+      }
+      session = { scope, review, changed: 0, ignored: 0 };
+      renderSpelling();
+      if (Underlines.areSupported() && byId<HTMLInputElement>("spell-underline").checked && !(await underline(session, ready))) {
+        notes.push(t("noUnderlines"));
+      }
+      return [...lines, t("toReview", { n: review.issues.length }), ...names, ...notes];
+    } catch (error) {
       await releaseScope(scope);
-      return [...lines, t("noMistakes"), ...names, ...notes];
+      throw error;
     }
-    session = { scope, review, changed: 0, ignored: 0 };
-    renderSpelling();
-    if (Underlines.areSupported() && byId<HTMLInputElement>("spell-underline").checked && !(await underline(session, ready))) {
-      notes.push(t("noUnderlines"));
-    }
-    return [...lines, t("toReview", { n: review.issues.length }), ...names, ...notes];
   });
 }
 
 async function underline({ scope, review }: Session, ready: SpellingChecker): Promise<boolean> {
   const suggestions = new Map<string, string[]>();
+  const byText = new Map<string, UnderlineRequest[]>();
+  for (const { place, word } of review.issues) {
+    if (!suggestions.has(word.word)) {
+      suggestions.set(word.word, ready.suggest(word.word, review.options.spelling).slice(0, POPUP_SUGGESTIONS));
+    }
+    const requests = byText.get(place.text) ?? [];
+    requests.push({
+      start: word.start,
+      length: word.end - word.start,
+      key: word.key,
+      suggestions: suggestions.get(word.word)!,
+    });
+    byText.set(place.text, requests);
+  }
   try {
-    await underlines.show(scope, (text) =>
-      ready.check(text, review.options).found.map(({ start, end, word, key }) => {
-        if (!suggestions.has(word)) {
-          suggestions.set(word, ready.suggest(word, review.options.spelling).slice(0, POPUP_SUGGESTIONS));
-        }
-        return { start, length: end - start, key, suggestions: suggestions.get(word)! };
-      })
-    );
+    await underlines.show(scope, (text) => byText.get(text) ?? []);
   } catch {
     // Some versions report the function as available and then refuse it.
     return false;
@@ -159,7 +183,7 @@ export async function closeSpelling(): Promise<void> {
   const scope = session?.scope;
   session = null;
   renderSpelling();
-  await underlines.clear().catch(() => undefined);
+  await underlines.stop().catch(() => undefined);
   if (scope) {
     await releaseScope(scope);
   }

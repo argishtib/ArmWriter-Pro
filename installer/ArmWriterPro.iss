@@ -3,7 +3,7 @@
 ;   npm run downloads
 ;   npm run fonts
 ;   npm run voice
-;   ISCC /DAppVersion=2.1.0 installer\ArmWriterPro.iss
+;   ISCC /DAppVersion=2.1.1 installer\ArmWriterPro.iss
 ;
 ; It installs for the current user only, so it needs no administrator rights. The add-in itself is
 ; a web page: this puts its manifest on the computer and tells Word where the manifest is.
@@ -11,7 +11,7 @@
 ; recognition model for dictation from its own release on GitHub.
 
 #ifndef AppVersion
-  #error Give the version, for example: ISCC /DAppVersion=2.1.0 installer\ArmWriterPro.iss
+  #error Give the version, for example: ISCC /DAppVersion=2.1.1 installer\ArmWriterPro.iss
 #endif
 #define Site "https://argishtib.github.io/ArmWriter-Pro/"
 #define AddInId "479e0870-c04f-4784-9d66-4c7580ade72c"

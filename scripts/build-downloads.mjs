@@ -88,6 +88,7 @@ function startDocument() {
   const body = [
     paragraph("ArmWriter Pro", { size: 44, bold: true, color: "7A1F2B" }),
     paragraph("ArmWriter Pro is loading. Its buttons appear at the right end of the Home tab in a few seconds."),
+    paragraph("If a small ArmWriter Pro pane opens, you can close it. The buttons stay on the Home tab."),
     heading("Work on your own document"),
     paragraph("Open or create your document now. The buttons stay available in all documents until you close Word. You can close this page."),
     paragraph("Next time, start from the ArmWriter Pro shortcut again, or in Word choose Home > Add-ins > ArmWriter Pro."),
@@ -108,8 +109,12 @@ function startDocument() {
           `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
           `<Default Extension="xml" ContentType="application/xml"/>` +
           type("/word/document.xml", "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml") +
+          type("/word/styles.xml", "application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml") +
+          type("/word/settings.xml", "application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml") +
           type("/word/webextensions/taskpanes.xml", "application/vnd.ms-office.webextensiontaskpanes+xml") +
           type("/word/webextensions/webextension.xml", "application/vnd.ms-office.webextension+xml") +
+          type("/docProps/core.xml", "application/vnd.openxmlformats-package.core-properties+xml") +
+          type("/docProps/app.xml", "application/vnd.openxmlformats-officedocument.extended-properties+xml") +
           `</Types>`
       ),
     },
@@ -117,7 +122,9 @@ function startDocument() {
       name: "_rels/.rels",
       content: relations(
         relation("rId1", `${office}/officeDocument`, "word/document.xml"),
-        relation("rId2", "http://schemas.microsoft.com/office/2011/relationships/webextensiontaskpanes", "word/webextensions/taskpanes.xml")
+        relation("rId2", "http://schemas.microsoft.com/office/2011/relationships/webextensiontaskpanes", "word/webextensions/taskpanes.xml"),
+        relation("rId3", "http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties", "docProps/core.xml"),
+        relation("rId4", `${office}/extended-properties`, "docProps/app.xml")
       ),
     },
     {
@@ -126,6 +133,45 @@ function startDocument() {
         `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}` +
           `<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>` +
           `</w:body></w:document>`
+      ),
+    },
+    {
+      name: "word/_rels/document.xml.rels",
+      content: relations(
+        relation("rId1", `${office}/styles`, "styles.xml"),
+        relation("rId2", `${office}/settings`, "settings.xml")
+      ),
+    },
+    {
+      name: "word/styles.xml",
+      content: xml(
+        `<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">` +
+          `<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>` +
+          `<w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults>` +
+          `<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>` +
+          `</w:styles>`
+      ),
+    },
+    {
+      name: "word/settings.xml",
+      content: xml(
+        `<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">` +
+          `<w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat>` +
+          `</w:settings>`
+      ),
+    },
+    {
+      name: "docProps/core.xml",
+      content: xml(
+        `<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ` +
+          `xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>ArmWriter Pro</dc:title></cp:coreProperties>`
+      ),
+    },
+    {
+      name: "docProps/app.xml",
+      content: xml(
+        `<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">` +
+          `<Application>ArmWriter Pro</Application></Properties>`
       ),
     },
     {

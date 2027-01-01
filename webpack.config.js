@@ -17,7 +17,6 @@ module.exports = async (env, argv) => {
     entry: {
       polyfills: "./src/polyfills.ts",
       taskpane: "./src/taskpane/index.ts",
-      commands: "./src/commands/commands.ts",
     },
     output: {
       path: path.resolve(__dirname, "dist"),
@@ -58,9 +57,9 @@ module.exports = async (env, argv) => {
         hash: true,
       }),
       new HtmlWebpackPlugin({
-        filename: "commands.html",
-        template: "./src/commands/commands.html",
-        chunks: ["commands"],
+        filename: "startup.html",
+        template: "./src/startup/startup.html",
+        chunks: [],
       }),
       new HtmlWebpackPlugin({
         filename: "nayiri.html",

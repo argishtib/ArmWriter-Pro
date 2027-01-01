@@ -2,6 +2,7 @@ import { hasArmenian, isArmenianLetter } from "../engine/armenian";
 import type { Planner, TextEdit } from "../engine/plan";
 import { OoxmlFragment, type OoxmlParagraph } from "./ooxml";
 import { editRanges, type RangeUnit } from "./rangeEdits";
+import { isRemembered, rememberRange, releaseAllRanges, releaseRange } from "./tracked";
 
 /** The part of the document an operation works on. It stays the same while the user clicks elsewhere. */
 export interface DocumentScope {
@@ -58,6 +59,7 @@ export async function captureScope(): Promise<DocumentScope> {
     }
     context.trackedObjects.add(selection);
     await context.sync();
+    rememberRange(selection);
     return { kind: "selection", range: selection };
   });
 }
@@ -65,13 +67,14 @@ export async function captureScope(): Promise<DocumentScope> {
 export async function releaseScope(scope: DocumentScope): Promise<void> {
   const { range } = scope;
   if (range) {
-    scope.range = undefined;
-    await Word.run(range, async (context) => {
-      context.trackedObjects.remove(range);
-      await context.sync();
-    });
+    await releaseRange(range);
+    if (!isRemembered(range)) {
+      scope.range = undefined;
+    }
   }
 }
+
+export { releaseAllRanges };
 
 export async function readDocumentText(): Promise<string> {
   return Word.run(async (context) => {
@@ -99,13 +102,34 @@ export const isRefused = (result: EditResult): boolean => result.changed === 0 &
 
 /** Runs `plan` over every paragraph in the scope and writes the edits it returns. */
 export async function editScope(scope: DocumentScope, plan: Planner, options: EditOptions = {}): Promise<EditResult> {
-  const work = async (context: Word.RequestContext) => new ScopeEditor(context, plan, options).run(scope);
-  return scope.range ? Word.run(scope.range, work) : Word.run(work);
+  const editor = { current: null as ScopeEditor | null };
+  const work = async (context: Word.RequestContext) => {
+    editor.current = new ScopeEditor(context, plan, options);
+    return editor.current.run(scope);
+  };
+  try {
+    return await (scope.range ? Word.run(scope.range, work) : Word.run(work));
+  } catch (error) {
+    const mode = editor.current?.pausedTracking;
+    if (mode) {
+      await restoreChangeTracking(mode);
+    }
+    throw error;
+  }
+}
+
+async function restoreChangeTracking(mode: Word.ChangeTrackingMode): Promise<void> {
+  await Word.run(async (context) => {
+    context.document.changeTrackingMode = mode;
+    await context.sync();
+  }).catch(() => undefined);
 }
 
 class ScopeEditor {
   private readonly result: EditResult = { changed: 0, failed: [], cutWords: 0, cancelled: false, trackingPaused: false };
   private tracking = false;
+  /** Set when tracking was turned off, so a failed Word.run can turn it back on. */
+  pausedTracking: Word.ChangeTrackingMode | undefined;
 
   constructor(
     private readonly context: Word.RequestContext,
@@ -123,6 +147,7 @@ class ScopeEditor {
       this.tracking = mode !== "Off";
       if (this.tracking && options.untracked) {
         restoreTracking = mode as Word.ChangeTrackingMode;
+        this.pausedTracking = restoreTracking;
         context.document.changeTrackingMode = "Off";
         await context.sync();
         this.tracking = false;

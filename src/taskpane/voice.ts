@@ -1,4 +1,4 @@
-import { hasArmenian } from "../engine/armenian";
+import { detectSpelling, hasArmenian } from "../engine/armenian";
 import type { OrthographyConverter } from "../engine/orthography/converter";
 import { speechPayload } from "../engine/voice/prepare";
 import {
@@ -24,15 +24,17 @@ const WAITING_TIME = 60000;
 let converter: OrthographyConverter | null = null;
 let perform: Perform;
 let setStatus: (message: string) => void;
+let ensureConverter: (() => Promise<unknown>) | null = null;
 /** Prepared text that could not be copied, because reading a long document outlasted the click. */
 let waiting: { payload: string; since: number } | null = null;
 /** The request that Pause and Continue are about. */
 let reading = "";
 let paused = false;
 
-export function bindVoice(run: Perform, status: (message: string) => void): void {
+export function bindVoice(run: Perform, status: (message: string) => void, ensure?: () => Promise<unknown>): void {
   perform = run;
   setStatus = status;
+  ensureConverter = ensure ?? null;
   onClick("read-aloud", () => void readAloud());
   onClick("stop-reading", () => stopReading());
   onClick("pause-reading", () => pauseOrContinue());
@@ -67,6 +69,7 @@ export function readAloud(): Promise<void> {
     } finally {
       await releaseScope(scope);
     }
+    await loadConverterIfClassical(text);
     const payload = preparePayload(text);
     if (!payload) {
       return [t("voiceNeedArmenian")];
@@ -81,6 +84,7 @@ export function readAloud(): Promise<void> {
 
 export function speakWord(word: string): void {
   void perform(async () => {
+    await loadConverterIfClassical(word);
     if (!canUseHelper()) {
       return [t("voiceNeedsWindows")];
     }
@@ -131,6 +135,10 @@ function isReadingLocked(): boolean {
   return Boolean(reading) && !paused;
 }
 
+export function isReading(): boolean {
+  return Boolean(reading);
+}
+
 /** Restores the Read and Pause buttons after a reading change, a busy spell, or a language change. */
 export function renderVoice(): void {
   const locked = isReadingLocked();
@@ -148,6 +156,13 @@ export function renderVoice(): void {
 
 function preparePayload(text: string): string {
   return hasArmenian(text) ? speechPayload(text, converter) : "";
+}
+
+/** The Eastern Armenian voice only needs the conversion dictionary for classical spelling. */
+async function loadConverterIfClassical(text: string): Promise<void> {
+  if (ensureConverter && detectSpelling(text) === "classical") {
+    await ensureConverter();
+  }
 }
 
 /** Hands the text to the Windows helper. Returns false if the browser refused to copy it. */

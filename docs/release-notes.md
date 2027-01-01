@@ -10,6 +10,10 @@ Needs Word 2016 or later, or Microsoft 365, and an internet connection.
 
 The Windows installer is not signed, so Windows may say "Windows protected your PC". Choose **More info**, then **Run anyway**. After installing, start ArmWriter Pro with its shortcut once each time you start Word.
 
+## Fixed in 2.1.1
+
+- Word no longer loads an unused hidden page when ArmWriter Pro starts. Run the installer again, then start Word with the ArmWriter Pro shortcut.
+
 ## New in 2.1
 
 - Dictation: press **Dictate** on the Home tab, speak Armenian, and the text appears at the cursor with punctuation. It works without internet, and your speech stays on the computer. Tick **Armenian dictation** in the Windows installer (130 MB).

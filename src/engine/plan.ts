@@ -90,7 +90,12 @@ export function decisionPlanner(
 }
 
 export function hyphenationPlanner(variant: HyphenVariant): Planner {
-  return (text) => editWords(text, (span) => hyphenateArmenianWord(span.word, variant));
+  return (text) =>
+    editWords(text, (span) => {
+      const next = hyphenateArmenianWord(span.word, variant);
+      // Keep words that already have the right break marks, so a second run writes nothing.
+      return next === text.slice(span.start, span.end) ? null : next;
+    });
 }
 
 /** Clears the marks from Armenian words. Optional hyphens in other languages are left alone. */

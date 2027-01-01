@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from "../../fetchTimeout";
 import { decodeDictionary } from "./dictionary";
 import { prepareFlexRules, type FlexRule } from "./flex";
 
@@ -75,7 +76,7 @@ export async function loadOrthographyMaps(base = "data/"): Promise<OrthographyMa
 }
 
 async function fetchText(url: string): Promise<string> {
-  const response = await fetch(url);
+  const response = await fetchWithTimeout(url);
   if (!response.ok) {
     throw new Error(`${url}: ${response.status}`);
   }

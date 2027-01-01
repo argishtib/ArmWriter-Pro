@@ -280,6 +280,10 @@ const texts = {
     hy: "Բառը հիմնական տեքստում չէ։ Տեսեք էջագլուխները, ծանոթագրությունները և տեքստային դաշտերը։",
   },
 
+  dictateBusy: {
+    en: "Stop dictation before using another tool.",
+    hy: "Կանգնեցրեք թելադրությունը՝ մեկ այլ գործիք օգտագործելուց առաջ։",
+  },
   loading: { en: "Loading the dictionary…", hy: "Բառարանը բեռնվում է…" },
   loadFailed: { en: "The dictionary could not be loaded: {error}", hy: "Չհաջողվեց բեռնել բառարանը. {error}" },
   ready: { en: "Ready.", hy: "Պատրաստ է։" },

@@ -41,7 +41,8 @@ export function copyText(text: string): boolean {
     return false;
   } finally {
     area.value = "";
-    if (focused && focused.focus) {
+    area.blur();
+    if (focused && focused !== area && focused.focus) {
       focused.focus();
     }
   }

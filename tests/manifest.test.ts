@@ -10,6 +10,7 @@ describe("manifest for a web address", () => {
     const manifest: string = createManifest(template, "https://example.com/armenian/");
     expect(manifest).not.toContain("localhost");
     expect(manifest).toContain("<AppDomain>https://example.com</AppDomain>");
+    expect(manifest).toContain("<SourceLocation DefaultValue=\"https://example.com/armenian/taskpane.html\"/>");
     expect(manifest).toContain('"https://example.com/armenian/taskpane.html?action=convert-new"');
     expect(manifest).not.toContain("armenian//");
   });
@@ -37,5 +38,9 @@ describe("manifest for a web address", () => {
     for (const [, resid] of template.matchAll(/resid="([^"]+)"/g)) {
       expect(ids).toContain(resid);
     }
+    // Every ribbon button opens the pane, so Word does not need a hidden commands page.
+    expect(template).not.toContain("FunctionFile");
+    expect(template).not.toContain("commands.html");
+    expect(template).toContain("<SourceLocation DefaultValue=\"https://localhost:3000/taskpane.html\"/>");
   });
 });

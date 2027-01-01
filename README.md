@@ -137,7 +137,7 @@ npm run build
 npm run downloads
 npm run fonts
 npm run voice
-ISCC /DAppVersion=2.1.0 installer\ArmWriterPro.iss
+ISCC /DAppVersion=2.1.1 installer\ArmWriterPro.iss
 ```
 
 For your own copy at another address, change `url` in `addin.config.json`. The guide and the installer contain the address as well.

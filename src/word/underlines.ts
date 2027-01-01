@@ -27,6 +27,7 @@ const LIMIT = 1000;
 export class Underlines {
   private items: Underline[] = [];
   private listening = false;
+  private handler: ((event: Word.AnnotationPopupActionEventArgs) => Promise<void>) | null = null;
 
   constructor(private readonly onAction: Action) {}
 
@@ -76,6 +77,21 @@ export class Underlines {
     await this.delete(this.items);
   }
 
+  /** Clears the underlines and stops listening for popup actions. */
+  async stop(): Promise<void> {
+    await this.clear();
+    const handler = this.handler;
+    this.handler = null;
+    this.listening = false;
+    if (!handler || !supports("1.8")) {
+      return;
+    }
+    await Word.run(async (context) => {
+      context.document.onAnnotationPopupAction.remove(handler);
+      await context.sync();
+    }).catch(() => undefined);
+  }
+
   private async delete(items: Underline[]): Promise<void> {
     if (items.length === 0) {
       return;
@@ -105,14 +121,16 @@ export class Underlines {
       return;
     }
     this.listening = true;
+    this.handler = async (event) => {
+      const item = this.items.filter(({ id }) => id === event.id)[0];
+      if (item) {
+        this.items = this.items.filter((other) => other !== item);
+        this.onAction(item.key, event.action === "Accept" ? event.critiqueSuggestion : null);
+      }
+    };
+    const handler = this.handler;
     await Word.run(async (context) => {
-      context.document.onAnnotationPopupAction.add(async (event) => {
-        const item = this.items.filter(({ id }) => id === event.id)[0];
-        if (item) {
-          this.items = this.items.filter((other) => other !== item);
-          this.onAction(item.key, event.action === "Accept" ? event.critiqueSuggestion : null);
-        }
-      });
+      context.document.onAnnotationPopupAction.add(handler);
       await context.sync();
     });
   }

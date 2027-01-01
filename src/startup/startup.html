@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ArmWriter Pro</title>
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <style>
+      body { margin: 16px; font-family: "Segoe UI", sans-serif; background: #f6f1e8; color: #2b2118; }
+      h1 { margin: 0 0 12px; font-size: 20px; color: #7a1f2b; }
+      p { margin: 0 0 10px; line-height: 1.4; }
+      a { color: #7a1f2b; }
+    </style>
+  </head>
+  <body>
+    <h1>ArmWriter Pro</h1>
+    <p id="ready">The Home tab buttons are ready. You can close this pane.</p>
+    <p><a id="open-tools" href="taskpane.html">Open the tools</a></p>
+    <p id="ready-hy" hidden="hidden">Home ներդիրի կոճակները պատրաստ են։ Կարող եք փակել այս վահանակը։</p>
+    <script>
+      Office.onReady(function () {
+        var hy = (Office.context.displayLanguage || "").toLowerCase().indexOf("hy") === 0;
+        if (hy) {
+          document.getElementById("ready").style.display = "none";
+          document.getElementById("ready-hy").style.display = "block";
+          document.getElementById("open-tools").textContent = "Բացել գործիքները";
+        }
+      });
+    </script>
+  </body>
+</html>

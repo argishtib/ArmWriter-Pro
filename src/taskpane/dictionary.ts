@@ -37,8 +37,9 @@ const NAYIRI: Array<{ id: number; label: TextKey; spelling: DocumentSpelling }> 
   { id: 25, label: "sukiasyan", spelling: "reformed" },
 ];
 
-let lexicon: Lexicon;
+let lexicon: Lexicon | null = null;
 let perform: Perform;
+let ensureConverter: (() => Promise<unknown>) | null = null;
 let view: View | null = null;
 let history: string[] = [];
 let spelling: DocumentSpelling = "reformed";
@@ -49,9 +50,9 @@ let inflected: string | null = null;
 /** The word was found in the document, but its place could not be determined. */
 let fixed = false;
 
-export function bindDictionary(source: Lexicon, run: Perform): void {
-  lexicon = source;
+export function bindDictionary(run: Perform, ensure?: () => Promise<unknown>): void {
   perform = run;
+  ensureConverter = ensure ?? null;
   rememberDictionaryChoice();
   byId("search-input").addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
@@ -66,8 +67,20 @@ export function bindDictionary(source: Lexicon, run: Perform): void {
   });
 }
 
+export function setDictionaryLexicon(source: Lexicon): void {
+  lexicon = source;
+}
+
+/** Lets go of the remembered document word when the pane closes. */
+export async function closeDictionary(): Promise<void> {
+  await setTarget(null);
+}
+
 export function lookUpInDocument(): Promise<void> {
   return perform(async () => {
+    if (ensureConverter) {
+      await ensureConverter();
+    }
     const found = await captureWord();
     if (!found) {
       return [t("noWord")];
@@ -88,6 +101,9 @@ export function lookUpInDocument(): Promise<void> {
 
 function searchTyped(): Promise<void> {
   return perform(async () => {
+    if (ensureConverter) {
+      await ensureConverter();
+    }
     const word = byId<HTMLInputElement>("search-input").value.trim();
     if (!hasArmenian(word)) {
       return [t("noWord")];
@@ -125,6 +141,9 @@ async function readSpelling(word: string): Promise<void> {
 }
 
 async function show(word: string): Promise<string[]> {
+  if (!lexicon) {
+    return [t("loading")];
+  }
   const nayiri = nayiriByValue(byId<HTMLSelectElement>("dictionary-choice").value);
   if (nayiri) {
     const query = lexicon.inSpelling(word, nayiri.spelling).text;
@@ -185,6 +204,9 @@ function swap(word: LexiconWord): void {
       return [t("swapLost")];
     }
     const from = target.word;
+    if (!lexicon) {
+      return [t("swapLost")];
+    }
     const placed = lexicon.inSpelling(word.text, spelling);
     const outcome = await replaceCapturedWord(target, placed.text);
     if (outcome !== "replaced") {

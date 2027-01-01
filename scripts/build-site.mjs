@@ -13,7 +13,7 @@ const site = join(root, "site");
 const dist = join(root, "dist");
 const output = join(site, "_build");
 
-if (!existsSync(join(dist, "taskpane.html"))) {
+if (!existsSync(join(dist, "taskpane.html")) || !existsSync(join(dist, "startup.html"))) {
   throw new Error("dist/ is missing. Run `npm run build` first.");
 }
 if (readFileSync(join(dist, "manifest.xml"), "utf8").includes("localhost")) {

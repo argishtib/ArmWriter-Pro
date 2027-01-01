@@ -49,7 +49,7 @@ export function startDictation(): void {
   setStatus(t("dictateStarted"));
 }
 
-function stopDictation(): void {
+export function stopDictation(): void {
   if (!canUseHelper()) {
     setStatus(t("dictateNeedsWindows"));
     return;

@@ -313,8 +313,12 @@
       hy: "Ձեր տարբերակը տեսնելու համար բացեք Word-ը և ընտրեք <b>File &gt; Account</b>։ Mac-ում ընտրեք <b>Word &gt; About Microsoft Word</b>։",
     },
     currentDownload: {
-      en: 'The current download is <b data-download-version>2.1.0</b>. The files are on the <a href="https://github.com/argishtib/ArmWriter-Pro/releases">GitHub releases</a> page.',
-      hy: 'Ընթացիկ ներբեռնումը <b data-download-version>2.1.0</b> է։ Ֆայլերը գտնվում են <a href="https://github.com/argishtib/ArmWriter-Pro/releases">GitHub releases</a> էջում։',
+      en: 'The current download is <b data-download-version>2.1.1</b>. The files are on the <a href="https://github.com/argishtib/ArmWriter-Pro/releases">GitHub releases</a> page.',
+      hy: 'Ընթացիկ ներբեռնումը <b data-download-version>2.1.1</b> է։ Ֆայլերը գտնվում են <a href="https://github.com/argishtib/ArmWriter-Pro/releases">GitHub releases</a> էջում։',
+    },
+    v211a: {
+      en: "Word no longer loads an unused hidden page when ArmWriter Pro starts. Run the installer again, then start Word with the ArmWriter Pro shortcut.",
+      hy: "ArmWriter Pro-ն սկսելիս Word-ն այլևս չի բեռնում չօգտագործվող թաքնված էջ։ Նորից գործարկեք տեղադրիչը, ապա Word-ը բացեք ArmWriter Pro-ի դյուրանցումով։",
     },
     v21Body: {
       en: "Run the new installer to get the voice, dictation and the new buttons.",
@@ -417,6 +421,11 @@
       en: 'Check your internet connection, and that <a href="app/taskpane.html">this address</a> is not blocked on your network. Then close the pane and open it again.',
       hy: 'Ստուգեք ձեր ինտերնետ կապը, և որ <a href="app/taskpane.html">այս հասցեն</a> արգելափակված չէ ձեր ցանցում։ Ապա փակեք վահանակը և նորից բացեք։',
     },
+    probHang: { en: "Word will not let me select text or move the cursor", hy: "Word-ը թույլ չի տալիս ընտրել տեքստ կամ տեղափոխել կուրսորը" },
+    probHangBody: {
+      en: "Close the ArmWriter Pro pane. If the document still does not respond, close Word and start it again with the ArmWriter Pro shortcut. Install the latest version if you have not done so already.",
+      hy: "Փակեք ArmWriter Pro-ի վահանակը։ Եթե փաստաթուղթը դեռ չի արձագանքում, փակեք Word-ը և նորից բացեք այն ArmWriter Pro-ի դյուրանցումով։ Տեղադրեք վերջին տարբերակը, եթե դեռ չեք արել։",
+    },
     probNoChange: { en: "Nothing changes when I choose Replace or Convert", hy: "Ոչինչ չի փոխվում, երբ ընտրում եմ Replace կամ Convert" },
     probNoChangeBody: {
       en: "The document may be open for viewing only. If the button at the top right of Word says <b>Viewing</b>, click it and choose <b>Editing</b>. If the document is protected, choose <b>Review &gt; Restrict Editing</b> to see what is allowed.",
@@ -483,7 +492,7 @@
     },
   };
 
-  const FALLBACK_VERSION = "2.1.0";
+  const FALLBACK_VERSION = "2.1.1";
   const LATEST_RELEASE_URL = "https://api.github.com/repos/argishtib/ArmWriter-Pro/releases/latest";
   let downloadVersion = FALLBACK_VERSION;
 

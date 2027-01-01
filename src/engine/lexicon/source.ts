@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from "../../fetchTimeout";
+
 export type SourceName = "hyspell" | "wiktionary";
 
 /** As written by scripts/build-lexicon.mjs. */
@@ -66,7 +68,7 @@ export class LexiconSource {
 /** Paths are relative to the page, so the add-in can be hosted in a subfolder. */
 export function fetchLexiconJson(path: string): Promise<unknown> {
   const url = `data/lexicon/${path}`;
-  return fetch(url).then((response) => {
+  return fetchWithTimeout(url).then((response) => {
     if (!response.ok) {
       throw new Error(`${url}: ${response.status}`);
     }

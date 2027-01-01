@@ -10,6 +10,7 @@ import {
   upsertCustomPair,
   type CustomPair,
 } from "../engine/orthography/customList";
+import { fetchWithTimeout } from "../fetchTimeout";
 import { loadOrthographyMaps } from "../engine/orthography/maps";
 import {
   conversionPlanner,
@@ -23,7 +24,8 @@ import {
   captureScope,
   editScope,
   isRefused,
-  readDocumentText,
+  readScopeText,
+  releaseAllRanges,
   releaseScope,
   type DocumentScope,
   type EditOptions,
@@ -31,11 +33,26 @@ import {
 } from "../word/document";
 import { fetchLexiconJson, LexiconSource, type SourceName } from "../engine/lexicon/source";
 import { Lexicon } from "../engine/lexicon/lexicon";
-import { bindDictate, isDictating, renderDictate, startDictation } from "./dictate";
-import { bindDictionary, lookUpInDocument, refreshDictionary, renderDictionary } from "./dictionary";
+import { bindDictate, isDictating, renderDictate, startDictation, stopDictation } from "./dictate";
+import {
+  bindDictionary,
+  closeDictionary,
+  lookUpInDocument,
+  refreshDictionary,
+  renderDictionary,
+  setDictionaryLexicon,
+} from "./dictionary";
 import { byId, onClick } from "./dom";
-import { bindSpelling, checkSpelling, closeSpelling, renderPersonalWords, renderSpelling, setPairWords } from "./spelling";
-import { bindVoice, renderVoice, setVoiceConverter } from "./voice";
+import {
+  bindSpelling,
+  checkSpelling,
+  closeSpelling,
+  renderPersonalWords,
+  renderSpelling,
+  setPairWords,
+  setSpellingConverter,
+} from "./spelling";
+import { bindVoice, isReading, renderVoice, setVoiceConverter, stopReading } from "./voice";
 import { initLanguage, setLanguage, t, translatePage, type Language, type TextKey } from "./i18n";
 
 /** Set by webpack from addin.config.json. */
@@ -52,6 +69,7 @@ interface Review {
 }
 
 let converter: OrthographyConverter | null = null;
+let converterReady: Promise<OrthographyConverter> | null = null;
 let customList: CustomPair[] = [];
 let review: Review | null = null;
 let busy = true;
@@ -113,36 +131,104 @@ Office.onReady(async () => {
   translatePage();
   loadSpellPrefs();
   bindUi();
-  bindVoice(perform, setStatus);
+  bindVoice(perform, setStatus, ensureConverter);
   bindDictate(setStatus);
+  bindDictionary(perform, ensureConverter);
+  bindSpelling({ perform, editOptions, notesOf, setStatus, ensureConverter });
   customList = loadCustomList();
   renderCustomList();
-  setBusy(true);
-  setStatus(t("loading"));
-  try {
-    const [maps, overrides] = await Promise.all([
-      loadOrthographyMaps(),
-      fetch("data/overrides.json").then((response) => response.json()),
-    ]);
-    converter = new OrthographyConverter(maps, { customList, overrides });
-    // The sources are read one small file at a time, when a word is looked up.
-    const sources = DICTIONARY_SOURCES.map((name) => new LexiconSource(name, fetchLexiconJson));
-    bindDictionary(new Lexicon(converter, sources), perform);
-    bindSpelling(converter, { perform, editOptions, notesOf, setStatus });
-    setVoiceConverter(converter);
-    setPairWords(wordsOf(customList));
-    setStatus(t("ready"));
-    setBusy(false);
-  } catch (error) {
-    setStatus(t("loadFailed", { error: describe(error) }));
-    return;
-  }
+  setPairWords(wordsOf(customList));
+  setBusy(false);
+  setStatus(t("ready"));
+  // Word 2024 fires beforeunload and pagehide when the task pane is closed.
+  window.addEventListener("beforeunload", () => {
+    void leavePane();
+  });
+  window.addEventListener("pagehide", () => {
+    void leavePane();
+  });
   // Ribbon buttons open the pane with ?action=…
   const action = /[?&]action=([\w-]+)/.exec(location.search);
   if (action && ACTIONS[action[1]]) {
     await ACTIONS[action[1]]();
   }
 });
+
+/** Loads the conversion dictionary the first time a tool needs it. */
+async function ensureConverter(): Promise<OrthographyConverter> {
+  if (converter) {
+    return converter;
+  }
+  if (!converterReady) {
+    converterReady = loadConverter().catch((error) => {
+      converterReady = null;
+      throw error;
+    });
+  }
+  return converterReady;
+}
+
+async function loadConverter(): Promise<OrthographyConverter> {
+  setStatus(t("loading"));
+  const [maps, overrides] = await Promise.all([loadOrthographyMaps(), loadOverrides()]);
+  converter = new OrthographyConverter(maps, { customList, overrides });
+  // The sources are read one small file at a time, when a word is looked up.
+  const sources = DICTIONARY_SOURCES.map((name) => new LexiconSource(name, fetchLexiconJson));
+  setDictionaryLexicon(new Lexicon(converter, sources));
+  setSpellingConverter(converter);
+  setVoiceConverter(converter);
+  setPairWords(wordsOf(customList));
+  setStatus(t("ready"));
+  return converter;
+}
+
+async function loadOverrides(): Promise<{
+  classicalToReformed?: Record<string, string>;
+  reformedToClassical?: Record<string, string>;
+}> {
+  const response = await fetchWithTimeout("data/overrides.json");
+  if (!response.ok) {
+    throw new Error(`data/overrides.json: ${response.status}`);
+  }
+  return response.json();
+}
+
+let leaving = false;
+
+/** Stops leftover work when Word closes the pane. */
+async function leavePane(): Promise<void> {
+  if (leaving) {
+    return;
+  }
+  leaving = true;
+  cancelRequested = true;
+  try {
+    await waitUntilIdle(2000);
+    await closePane();
+  } finally {
+    leaving = false;
+  }
+}
+
+async function waitUntilIdle(limit: number): Promise<void> {
+  const started = Date.now();
+  while (busy && Date.now() - started < limit) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
+
+async function closePane(): Promise<void> {
+  if (isDictating()) {
+    stopDictation();
+  }
+  if (isReading()) {
+    stopReading();
+  }
+  await closeReview();
+  await closeSpelling();
+  await closeDictionary();
+  await releaseAllRanges();
+}
 
 function bindUi(): void {
   for (const id of Object.keys(ACTIONS)) {
@@ -296,7 +382,11 @@ function saveSpellPrefs(): void {
 
 /** Runs one operation at a time, with progress and cancelling. */
 async function perform(work: () => Promise<string[]>): Promise<void> {
-  if (busy || !converter) {
+  if (busy) {
+    return;
+  }
+  if (isDictating()) {
+    setStatus(t("dictateBusy"));
     return;
   }
   cancelRequested = false;
@@ -305,7 +395,8 @@ async function perform(work: () => Promise<string[]>): Promise<void> {
   try {
     setStatus((await work()).join("\n"));
   } catch (error) {
-    setStatus(t("error", { error: describe(error) }));
+    const message = describe(error);
+    setStatus(converter ? t("error", { error: message }) : t("loadFailed", { error: message }));
   } finally {
     setBusy(false);
   }
@@ -323,29 +414,44 @@ const editOptions = (extra: EditOptions = {}): EditOptions => ({
 
 function convert(direction: ConversionDirection): Promise<void> {
   return perform(async () => {
+    await ensureConverter();
     await closeReview();
     await closeSpelling();
     const scope = await captureScope();
-    const found = new Map<string, ReviewItem>();
-    const result = await editScope(scope, conversionPlanner(converter!, direction, found), editOptions());
-    const queue: ReviewItem[] = [];
-    found.forEach((item) => queue.push(item));
-    const lines = [t("converted", { n: result.changed }), ...notesOf(result)];
-    if (queue.length === 0 || isRefused(result)) {
-      await releaseScope(scope);
-      return lines;
+    let keep = false;
+    try {
+      const found = new Map<string, ReviewItem>();
+      const result = await editScope(scope, conversionPlanner(converter!, direction, found), editOptions());
+      const queue: ReviewItem[] = [];
+      found.forEach((item) => queue.push(item));
+      const lines = [t("converted", { n: result.changed }), ...notesOf(result)];
+      if (queue.length === 0 || isRefused(result)) {
+        return lines;
+      }
+      review = { direction, scope, queue, changed: result.changed, skipped: 0, notes: notesOf(result) };
+      keep = true;
+      renderReview();
+      return [lines[0], t("toReview", { n: queue.length }), ...lines.slice(1)];
+    } finally {
+      if (!keep) {
+        await releaseScope(scope);
+      }
     }
-    review = { direction, scope, queue, changed: result.changed, skipped: 0, notes: notesOf(result) };
-    renderReview();
-    return [lines[0], t("toReview", { n: queue.length }), ...lines.slice(1)];
   });
 }
 
 function hyphenate(): Promise<void> {
   return perform(async () => {
     const choice = byId<HTMLSelectElement>("hyphen-variant").value as HyphenVariantChoice;
-    const variant = resolveHyphenVariant(choice === "auto" ? await readDocumentText() : "", choice);
-    return editOnce(hyphenationPlanner(variant), "hyphenated");
+    await closeSpelling();
+    const scope = await captureScope();
+    try {
+      const variant = resolveHyphenVariant(choice === "auto" ? await readScopeText(scope) : "", choice);
+      const result = await editScope(scope, hyphenationPlanner(variant), editOptions({ untracked: true }));
+      return [t("hyphenated", { n: result.changed }), ...notesOf(result)];
+    } finally {
+      await releaseScope(scope);
+    }
   });
 }
 
@@ -623,7 +729,7 @@ function setBusy(next: boolean): void {
   }
   byId<HTMLButtonElement>("cancel").disabled = false;
   byId<HTMLProgressElement>("progress").removeAttribute("value");
-  byId("progress-row").hidden = !next || !converter;
+  byId("progress-row").hidden = !next;
   if (!next) {
     renderVoice();
   }

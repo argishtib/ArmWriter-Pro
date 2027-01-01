@@ -63,5 +63,24 @@ export async function markAsArmenian(
     }
     return done;
   };
-  return scope.range ? Word.run(scope.range, work) : Word.run(work);
+  let paused: Word.ChangeTrackingMode | undefined;
+  const tracked = async (context: Word.RequestContext) => {
+    context.document.load("changeTrackingMode");
+    await context.sync();
+    if (context.document.changeTrackingMode !== "Off") {
+      paused = context.document.changeTrackingMode as Word.ChangeTrackingMode;
+    }
+    return work(context);
+  };
+  try {
+    return await (scope.range ? Word.run(scope.range, tracked) : Word.run(tracked));
+  } catch (error) {
+    if (paused) {
+      await Word.run(async (context) => {
+        context.document.changeTrackingMode = paused!;
+        await context.sync();
+      }).catch(() => undefined);
+    }
+    throw error;
+  }
 }

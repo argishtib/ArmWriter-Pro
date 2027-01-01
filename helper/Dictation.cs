@@ -220,6 +220,7 @@ internal sealed class Typist
     private readonly List<string> waiting = new List<string>();
     private bool continues;
     private bool shown;
+    private bool statusBarOk = true;
     private int refusedSince;
     private int lastTry;
 
@@ -321,6 +322,10 @@ internal sealed class Typist
     /// Word's status bar. Word itself writes there too, so this is written again after every phrase.
     internal void ShowState(bool on)
     {
+        if (!statusBarOk)
+        {
+            return;
+        }
         try
         {
             SetStatusBar(on ? listening : "");
@@ -332,64 +337,111 @@ internal sealed class Typist
         }
         catch (Exception)
         {
-            // Dictation does not depend on it.
+            // Dictation does not depend on the status bar. Stop writing it if Word refuses.
+            statusBarOk = false;
         }
         LetGoOfWord();
     }
 
     private static void SetStatusBar(string text)
     {
-        dynamic window = FindDocumentWindow();
-        window.Application.StatusBar = text;
+        object window = FindDocumentWindow();
+        try
+        {
+            dynamic document = window;
+            document.Application.StatusBar = text;
+        }
+        finally
+        {
+            Release(window);
+        }
     }
 
     private static void TypeAtCursor(string text)
     {
-        dynamic window = FindDocumentWindow();
-        dynamic selection = window.Selection;
-        dynamic undo = window.Application.UndoRecord;
-        undo.StartCustomRecord("ArmWriter Pro");
+        object window = FindDocumentWindow();
+        object selection = null;
+        object undo = null;
         try
         {
-            // Selected text is kept. The new text comes after it, and in the same paragraph.
-            if (selection.Start != selection.End && IsMark(LastCharacter(Before(selection))))
+            dynamic document = window;
+            selection = document.Selection;
+            undo = document.Application.UndoRecord;
+            dynamic caret = selection;
+            dynamic record = undo;
+            record.StartCustomRecord("ArmWriter Pro");
+            try
             {
-                selection.MoveEnd(Character, -1);
+                // Selected text is kept. The new text comes after it, and in the same paragraph.
+                if (caret.Start != caret.End && IsMark(LastCharacter(Before(caret))))
+                {
+                    caret.MoveEnd(Character, -1);
+                }
+                caret.Collapse(CollapseEnd);
+                char before = LastCharacter(Before(caret));
+                char after = FirstCharacter(After(caret));
+                if (NeedsSpaceAfter(before))
+                {
+                    text = " " + text;
+                }
+                if (char.IsLetterOrDigit(after))
+                {
+                    text += " ";
+                }
+                // Word would otherwise check the text as English and underline every word.
+                caret.LanguageID = Armenian;
+                caret.TypeText(text);
             }
-            selection.Collapse(CollapseEnd);
-            char before = LastCharacter(Before(selection));
-            char after = FirstCharacter(After(selection));
-            if (NeedsSpaceAfter(before))
+            finally
             {
-                text = " " + text;
+                record.EndCustomRecord();
             }
-            if (char.IsLetterOrDigit(after))
-            {
-                text += " ";
-            }
-            // Word would otherwise check the text as English and underline every word.
-            selection.LanguageID = Armenian;
-            selection.TypeText(text);
         }
         finally
         {
-            undo.EndCustomRecord();
+            Release(undo);
+            Release(selection);
+            Release(window);
+        }
+    }
+
+    private static void Release(object value)
+    {
+        if (value != null && Marshal.IsComObject(value))
+        {
+            Marshal.ReleaseComObject(value);
         }
     }
 
     private static string Before(dynamic selection)
     {
-        dynamic range = selection.Range;
-        range.Collapse(CollapseEnd);
-        range.MoveStart(Character, -1);
-        return range.Text;
+        object range = selection.Range;
+        try
+        {
+            dynamic part = range;
+            part.Collapse(CollapseEnd);
+            part.MoveStart(Character, -1);
+            return part.Text;
+        }
+        finally
+        {
+            Release(range);
+        }
     }
 
     private static string After(dynamic selection)
     {
-        dynamic range = selection.Range;
-        range.MoveEnd(Character, 1);
-        return range.Text;
+        object range = selection.Range;
+        try
+        {
+            dynamic part = range;
+            part.MoveEnd(Character, 1);
+            return part.Text;
+        }
+        finally
+        {
+            Release(range);
+        }
     }
 
     private static char LastCharacter(string text)
